@@ -1,49 +1,28 @@
-<div id="adminMediaUploadBox" class="space-y-4 rounded-2xl bg-[#0f0f12] border border-[#232329] p-4">
-  <div class="space-y-2">
-    <div class="flex items-center justify-between gap-2">
-      <label for="adminImagesInput" class="text-xs font-medium text-zinc-300">
+<div id="adminMediaUploadBox" style="background:#0f0f12;border:1px solid #232329;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;">
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <label for="adminImagesInput" style="font-size:12px;font-weight:500;color:#e4e4e7;">
         Ek Fotoğraflar (Birden fazla seçebilirsin)
       </label>
-      <button
-        type="button"
-        onclick="clearAdminSelectedImages()"
-        class="text-[11px] text-zinc-400 hover:text-orange-400 transition-colors"
-      >
+      <button type="button" onclick="clearAdminSelectedImages()" style="font-size:11px;color:#fb923c;background:none;border:none;cursor:pointer;">
         Seçimi temizle
       </button>
     </div>
-    <input
-      id="adminImagesInput"
-      type="file"
-      accept="image/*"
-      multiple
-      onchange="renderAdminImagesPreview()"
-      class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-zinc-950 hover:file:bg-orange-500 cursor-pointer"
-    />
-    <div id="adminImagesPreview" class="flex flex-wrap gap-2 pt-1"></div>
+    <input id="adminImagesInput" type="file" accept="image/*" multiple onchange="renderAdminImagesPreview()" style="font-size:12px;color:#d4d4d8;" />
+    <div id="adminImagesPreview" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
   </div>
 
-  <div class="border-t border-[#232329] pt-3 space-y-2">
-    <div class="flex items-center justify-between gap-2">
-      <label for="adminGlbInput" class="text-xs font-medium text-zinc-300">
+  <div style="border-top:1px solid #232329;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <label for="adminGlbInput" style="font-size:12px;font-weight:500;color:#e4e4e7;">
         3D Model (.GLB)
       </label>
-      <button
-        type="button"
-        onclick="clearAdminSelectedGlb()"
-        class="text-[11px] text-zinc-400 hover:text-orange-400 transition-colors"
-      >
+      <button type="button" onclick="clearAdminSelectedGlb()" style="font-size:11px;color:#fb923c;background:none;border:none;cursor:pointer;">
         GLB temizle
       </button>
     </div>
-    <input
-      id="adminGlbInput"
-      type="file"
-      accept=".glb,model/gltf-binary"
-      onchange="renderAdminGlbInfo()"
-      class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-zinc-950 hover:file:bg-orange-400 cursor-pointer"
-    />
-    <p id="adminGlbCurrent" class="text-[11px] text-zinc-500 truncate">Henüz .glb seçilmedi.</p>
+    <input id="adminGlbInput" type="file" accept=".glb,model/gltf-binary" onchange="renderAdminGlbInfo()" style="font-size:12px;color:#d4d4d8;" />
+    <p id="adminGlbCurrent" style="margin:0;font-size:11px;color:#a1a1aa;">Henüz .glb seçilmedi.</p>
   </div>
 </div>
 
@@ -59,31 +38,24 @@
       img.src = url;
       img.alt = file.name;
       img.onload = () => URL.revokeObjectURL(url);
-      img.className = 'w-14 h-14 rounded-lg object-cover border border-[#232329] bg-[#151519]';
+      img.style.cssText = 'width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #232329;background:#151519;';
       box.appendChild(img);
     });
   }
-
   function clearAdminSelectedImages() {
     const input = document.getElementById('adminImagesInput');
     const box = document.getElementById('adminImagesPreview');
     if (input) input.value = '';
     if (box) box.innerHTML = '';
   }
-
   function renderAdminGlbInfo() {
     const input = document.getElementById('adminGlbInput');
     const label = document.getElementById('adminGlbCurrent');
     if (!input || !label) return;
     const file = input.files?.[0];
-    if (!file) {
-      label.textContent = 'Henüz .glb seçilmedi.';
-      return;
-    }
-    const mb = (file.size / (1024 * 1024)).toFixed(2);
-    label.textContent = `${file.name} (${mb} MB)`;
+    if (!file) { label.textContent = 'Henüz .glb seçilmedi.'; return; }
+    label.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
   }
-
   function clearAdminSelectedGlb() {
     const input = document.getElementById('adminGlbInput');
     if (input) input.value = '';
