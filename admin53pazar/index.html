@@ -1,243 +1,92 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RasCustom Admin</title>
-  <style>
-    body { margin:0; background:#0d0d0d; color:#f5f5f5; font-family:system-ui,-apple-system,sans-serif; }
-    .panel { width:min(95vw,1040px); margin:24px auto; }
-    input { width:100%; padding:11px; border-radius:10px; border:1px solid #383838; background:#0d0d0d; color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:10px; }
-    button { padding:10px 14px; border:0; border-radius:10px; background:#ff6a00; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
-    .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-    .tab-btn { background:#1c1c1f; color:#d4d4d8; border:1px solid #2f2f35; }
-    .tab-btn.active { background:#ff6a00; color:#fff; border-color:#ff6a00; }
-    .card { background:#171717; border:1px solid #2c2c2c; border-radius:14px; padding:18px; margin-bottom:16px; }
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-    .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #262626; gap:12px; flex-wrap:wrap; }
-    .thumb { width:48px; height:48px; border-radius:8px; object-fit:cover; background:#0d0d0d; border:1px solid #2c2c2c; }
-    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
-    .b-pending { background:#3a2b0d; color:#fbbf24; }
-    .b-approved { background:#0f3320; color:#34d399; }
-  </style>
-</head>
-<body>
-  <div class="panel" id="panelBox">
-    <div class="top">
-      <h1 style="margin:0;">RasCustom Yönetim Paneli</h1>
-      <div style="display:flex;gap:8px;">
-        <a href="/" style="color:#fff;background:#2b2b2b;padding:9px 14px;border-radius:10px;text-decoration:none;font-size:13px;">Vitrine Dön</a>
-        <button style="background:#27272a;" onclick="loadOrders()">Yenile</button>
-      </div>
+<div id="adminMediaUploadBox" class="space-y-4 rounded-2xl bg-[#0f0f12] border border-[#232329] p-4">
+  <div class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <label for="adminImagesInput" class="text-xs font-medium text-zinc-300">
+        Ek Fotoğraflar (Birden fazla seçebilirsin)
+      </label>
+      <button
+        type="button"
+        onclick="clearAdminSelectedImages()"
+        class="text-[11px] text-zinc-400 hover:text-orange-400 transition-colors"
+      >
+        Seçimi temizle
+      </button>
     </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tabBtn-orders" onclick="switchTab('orders')">Sepetler (<span id="pendingCount">0</span>)</button>
-      <button class="tab-btn" id="tabBtn-products" onclick="switchTab('products')">Ürünler</button>
-      <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')">Ayarlar</button>
-    </div>
-
-    <div id="tab-orders" class="card"><div id="ordersList">Yükleniyor...</div></div>
-
-    <div id="tab-products" class="card" style="display:none;">
-      <div class="row">
-        <input id="pName" placeholder="Ürün adı" />
-        <input id="pCat" placeholder="Kategori" />
-        <input id="pPrice" type="number" placeholder="Fiyat" />
-        <input id="pStock" type="number" placeholder="Stok" />
-      </div>
-      <input id="pImg" placeholder="İsteğe bağlı görsel URL veya /logo.png" />
-      <input id="pFile" type="file" accept="image/*" />
-      <button id="addProdBtn" onclick="addProd()">Ürünü Ekle</button>
-      <div id="prodList" style="margin-top:16px;"></div>
-    </div>
-
-    <div id="tab-settings" class="card" style="display:none;">
-      <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
-      <button onclick="saveSettings()">Kaydet</button>
-    </div>
+    <input
+      id="adminImagesInput"
+      type="file"
+      accept="image/*"
+      multiple
+      onchange="renderAdminImagesPreview()"
+      class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-zinc-950 hover:file:bg-orange-500 cursor-pointer"
+    />
+    <div id="adminImagesPreview" class="flex flex-wrap gap-2 pt-1"></div>
   </div>
 
-  <script>
-    const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
-    const headers = {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation'
-    };
+  <div class="border-t border-[#232329] pt-3 space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <label for="adminGlbInput" class="text-xs font-medium text-zinc-300">
+        3D Model (.GLB)
+      </label>
+      <button
+        type="button"
+        onclick="clearAdminSelectedGlb()"
+        class="text-[11px] text-zinc-400 hover:text-orange-400 transition-colors"
+      >
+        GLB temizle
+      </button>
+    </div>
+    <input
+      id="adminGlbInput"
+      type="file"
+      accept=".glb,model/gltf-binary"
+      onchange="renderAdminGlbInfo()"
+      class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-zinc-950 hover:file:bg-orange-400 cursor-pointer"
+    />
+    <p id="adminGlbCurrent" class="text-[11px] text-zinc-500 truncate">Henüz .glb seçilmedi.</p>
+  </div>
+</div>
 
-    function switchTab(tab) {
-      ['orders', 'products', 'settings'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
-      });
-      if (tab === 'orders') loadOrders();
-      if (tab === 'products') loadProducts();
-      if (tab === 'settings') loadSettings();
+<script>
+  function renderAdminImagesPreview() {
+    const input = document.getElementById('adminImagesInput');
+    const box = document.getElementById('adminImagesPreview');
+    if (!input || !box) return;
+    box.innerHTML = '';
+    Array.from(input.files || []).forEach((file) => {
+      const url = URL.createObjectURL(file);
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = file.name;
+      img.onload = () => URL.revokeObjectURL(url);
+      img.className = 'w-14 h-14 rounded-lg object-cover border border-[#232329] bg-[#151519]';
+      box.appendChild(img);
+    });
+  }
+
+  function clearAdminSelectedImages() {
+    const input = document.getElementById('adminImagesInput');
+    const box = document.getElementById('adminImagesPreview');
+    if (input) input.value = '';
+    if (box) box.innerHTML = '';
+  }
+
+  function renderAdminGlbInfo() {
+    const input = document.getElementById('adminGlbInput');
+    const label = document.getElementById('adminGlbCurrent');
+    if (!input || !label) return;
+    const file = input.files?.[0];
+    if (!file) {
+      label.textContent = 'Henüz .glb seçilmedi.';
+      return;
     }
+    const mb = (file.size / (1024 * 1024)).toFixed(2);
+    label.textContent = `${file.name} (${mb} MB)`;
+  }
 
-    async function loadOrders() {
-      const box = document.getElementById('ordersList');
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, { headers });
-        const orders = await res.json();
-        if (!Array.isArray(orders)) {
-          box.innerHTML = 'Sipariş tablosu okunamadı.';
-          return;
-        }
-        document.getElementById('pendingCount').textContent = orders.filter(o => o.status === 'pending').length;
-        if (!orders.length) {
-          box.innerHTML = 'Henüz sepet düşmedi.';
-          return;
-        }
-        box.innerHTML = orders.map(o => {
-          const items = Array.isArray(o.items) ? o.items : [];
-          const pending = o.status === 'pending';
-          return `
-            <div class="list-item">
-              <div>
-                <strong>#${o.id}</strong>
-                <span class="badge ${pending ? 'b-pending' : 'b-approved'}">${pending ? 'Bekliyor' : 'Onaylandı'}</span>
-                · ${o.customer_name || 'İsimsiz'} · <strong>${Number(o.total || 0).toFixed(2)} TL</strong>
-                <div style="font-size:13px;color:#d4d4d8;margin-top:4px;">${items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>
-              </div>
-              <div style="display:flex;gap:6px;">
-                ${pending ? `<button style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
-                ${pending ? `<button style="background:#9a3412;" onclick="deleteOrder(${o.id})">Reddet</button>` : ''}
-                <button style="background:#7a1f1f;" onclick="deleteOrder(${o.id})">Sil</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (e) {
-        box.innerHTML = 'Bağlantı hatası: ' + e.message;
-      }
-    }
-
-    async function approveOrder(id) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}&select=*`, { headers });
-      const order = (await res.json())?.[0];
-      if (!order) return;
-      for (const item of (order.items || [])) {
-        const pRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${item.id}&select=*`, { headers });
-        const prod = (await pRes.json())?.[0];
-        if (!prod) continue;
-        const nextStock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
-        await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${prod.id}`, {
-          method: 'PATCH', headers, body: JSON.stringify({ stock: nextStock })
-        });
-      }
-      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
-        method: 'PATCH', headers, body: JSON.stringify({ status: 'approved' })
-      });
-      loadOrders();
-    }
-
-    async function deleteOrder(id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, { method: 'DELETE', headers });
-      loadOrders();
-    }
-
-    async function loadProducts() {
-      const box = document.getElementById('prodList');
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers });
-      const items = await res.json();
-      box.innerHTML = (items || []).map(p => `
-        <div class="list-item">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img class="thumb" src="${p.image || '/logo.png'}" onerror="this.src='/logo.png'" />
-            <div><strong>${p.name}</strong> · ${p.price || 0} TL · Stok: <strong>${p.stock ?? 0}</strong></div>
-          </div>
-          <button style="background:#7a1f1f;" onclick="delProd(${p.id})">Sil</button>
-        </div>
-      `).join('');
-    }
-
-    async function uploadProductImage(file) {
-      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
-      const path = `items/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/products/${path}`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': file.type || 'image/png',
-          'x-upsert': 'true'
-        },
-        body: file
-      });
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(msg || 'Görsel yüklenemedi');
-      }
-      return `${SUPABASE_URL}/storage/v1/object/public/products/${path}`;
-    }
-
-    async function addProd() {
-      const name = document.getElementById('pName').value.trim();
-      if (!name) return;
-
-      const btn = document.getElementById('addProdBtn');
-      const fileInput = document.getElementById('pFile');
-      const urlInput = document.getElementById('pImg').value.trim();
-      let imageUrl = urlInput || '/logo.png';
-
-      btn.disabled = true;
-      try {
-        if (fileInput && fileInput.files && fileInput.files[0]) {
-          imageUrl = await uploadProductImage(fileInput.files[0]);
-        }
-
-        await fetch(`${SUPABASE_URL}/rest/v1/products`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            name,
-            category: document.getElementById('pCat').value.trim(),
-            price: Number(document.getElementById('pPrice').value || 0),
-            stock: Number(document.getElementById('pStock').value || 0),
-            image: imageUrl
-          })
-        });
-
-        document.getElementById('pName').value = '';
-        document.getElementById('pCat').value = '';
-        document.getElementById('pPrice').value = '';
-        document.getElementById('pStock').value = '';
-        document.getElementById('pImg').value = '';
-        if (fileInput) fileInput.value = '';
-        await loadProducts();
-      } catch (e) {
-        alert('Yükleme hatası: ' + e.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function delProd(id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
-      loadProducts();
-    }
-
-    async function loadSettings() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
-      const rows = await res.json();
-      if (rows?.[0]) document.getElementById('waInput').value = rows[0].whatsapp || '';
-    }
-
-    async function saveSettings() {
-      await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ whatsapp: document.getElementById('waInput').value.trim() })
-      });
-      alert('Kaydedildi.');
-    }
-
-    loadOrders();
-  </script>
-</body>
-</html>
+  function clearAdminSelectedGlb() {
+    const input = document.getElementById('adminGlbInput');
+    if (input) input.value = '';
+    renderAdminGlbInfo();
+  }
+</script>
