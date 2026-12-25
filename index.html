@@ -201,7 +201,7 @@
     </div>
 
     <section id="storefrontView" class="hidden view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
         <div class="space-y-1.5">
           <button type="button" onclick="showHomeView(event)" class="text-xs text-zinc-400 hover:text-orange-400 transition-colors inline-flex items-center gap-1">
             <span>← Ana sayfa</span>
@@ -221,7 +221,34 @@
         </div>
       </div>
 
-      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-edge/80"></div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-4 mb-4 border-b border-edge/80"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-8 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-300 cursor-pointer hover:border-zinc-600 transition-colors">
+            <input id="onlyInStockToggle" type="checkbox" onchange="currentPage = 1; renderStorefront();" class="accent-orange-500 rounded" />
+            <span>Sadece stokta</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-300 cursor-pointer hover:border-zinc-600 transition-colors">
+            <input id="only3dToggle" type="checkbox" onchange="currentPage = 1; renderStorefront();" class="accent-orange-500 rounded" />
+            <span>3D (.GLB) var</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-500">Sırala:</span>
+          <select
+            id="sortSelect"
+            onchange="currentPage = 1; renderStorefront();"
+            class="px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-200 focus:outline-none focus:border-orange-500/70 transition-colors"
+          >
+            <option value="default">Varsayılan</option>
+            <option value="price_asc">Fiyat: Düşük → Yüksek</option>
+            <option value="price_desc">Fiyat: Yüksek → Düşük</option>
+          </select>
+        </div>
+      </div>
+
       <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
       <div id="paginationBar" class="flex items-center justify-center gap-2 mt-12 flex-wrap"></div>
     </section>
@@ -242,13 +269,52 @@
   </footer>
 
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4" onclick="if(event.target===this)closeProductModal()">
-    <div class="modal-enter bg-carbon border border-edge rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl">
+    <div class="modal-enter bg-carbon border border-edge rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-6 py-4 border-b border-edge/80">
         <h3 id="modalTitle" class="font-display text-lg font-semibold text-white">Ürün Detayı</h3>
         <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors">&times;</button>
       </div>
       <div class="grid md:grid-cols-2 gap-7 p-6 sm:p-7">
-        <div id="modalMediaContainer" class="aspect-square rounded-2xl bg-panel border border-edge overflow-hidden flex items-center justify-center"></div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex rounded-full bg-panel border border-edge p-1 text-xs">
+              <button id="tabPhotoBtn" type="button" onclick="switchModalTab('photo')" class="px-3.5 py-1 rounded-full font-medium bg-white text-zinc-950 transition-colors">
+                Fotoğraflar
+              </button>
+              <button id="tab3dBtn" type="button" onclick="switchModalTab('3d')" class="px-3.5 py-1 rounded-full font-medium text-zinc-400 hover:text-white transition-colors">
+                3D (.GLB)
+              </button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-panel border border-edge text-[11px] text-zinc-300 hover:border-orange-500/60 cursor-pointer transition-colors">
+              <span>GLB Yükle</span>
+              <input id="glbFileInput" type="file" accept=".glb,model/gltf-binary" class="hidden" onchange="handleGlbUpload(event)" />
+            </label>
+          </div>
+
+          <div id="modalMediaContainer" class="relative aspect-square rounded-2xl bg-panel border border-edge overflow-hidden flex items-center justify-center"></div>
+
+          <div id="modalGalleryControls" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div id="modalThumbs" class="flex items-center gap-2 overflow-x-auto py-0.5"></div>
+              <div class="flex items-center gap-1.5 shrink-0 ml-2">
+                <button id="prevPhotoBtn" type="button" onclick="stepGallery(-1)" class="w-7 h-7 rounded-full bg-panel border border-edge text-zinc-300 hover:text-white text-xs">‹</button>
+                <button id="nextPhotoBtn" type="button" onclick="stepGallery(1)" class="w-7 h-7 rounded-full bg-panel border border-edge text-zinc-300 hover:text-white text-xs">›</button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input
+                id="extraPhotoInput"
+                type="text"
+                placeholder="Ek fotoğraf URL ekle (önizleme/sepet)…"
+                class="flex-1 px-3 py-1.5 rounded-xl bg-panel border border-edge text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70"
+              />
+              <button type="button" onclick="addGalleryPhotoUrl()" class="px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-orange-500 text-xs font-medium text-white hover:text-zinc-950 transition-colors">
+                Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="flex flex-col justify-between gap-6">
           <div class="space-y-4">
             <span id="modalCategory" class="inline-block text-[11px] uppercase tracking-[0.16em] text-orange-400"></span>
@@ -256,6 +322,10 @@
             <div class="pt-3 flex items-center justify-between border-t border-edge/80 text-sm">
               <span class="text-zinc-500">Stok</span>
               <span id="modalStock" class="num font-medium"></span>
+            </div>
+            <div class="flex items-center justify-between border-t border-edge/80 pt-3">
+              <span class="text-sm text-zinc-500">3D Model</span>
+              <span id="modalGlbStatus" class="text-xs text-zinc-400"></span>
             </div>
             <div class="flex items-center justify-between border-t border-edge/80 pt-3">
               <span class="text-sm text-zinc-500">Fiyat</span>
@@ -302,6 +372,7 @@
     const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
     const CART_KEY = 'rascustom_cart_v1';
+    const MEDIA_OVERRIDES_KEY = 'rascustom_media_overrides_v1';
     const PAGE_SIZE = 20;
 
     const sbHeaders = {
@@ -317,9 +388,17 @@
       products: [],
       randomFive: [],
       cart: [],
-      whatsappNumber: ''
+      whatsappNumber: '',
+      mediaOverrides: {}
     };
     let currentPage = 1;
+
+    const modalState = {
+      productId: null,
+      tab: 'photo',
+      photoIndex: 0,
+      localGlbObjectUrl: null
+    };
 
     function formatTRY(amount) {
       return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(Number(amount) || 0);
@@ -331,6 +410,42 @@
 
     function cleanPhone(raw) {
       return String(raw || '').replace(/\D/g, '');
+    }
+
+    function loadMediaOverrides() {
+      try { state.mediaOverrides = JSON.parse(localStorage.getItem(MEDIA_OVERRIDES_KEY) || '{}') || {}; }
+      catch { state.mediaOverrides = {}; }
+    }
+
+    function saveMediaOverrides() {
+      localStorage.setItem(MEDIA_OVERRIDES_KEY, JSON.stringify(state.mediaOverrides));
+    }
+
+    function getProductPhotos(p) {
+      const list = [];
+      if (Array.isArray(p?.images)) {
+        for (const u of p.images) if (u && String(u).trim()) list.push(String(u).trim());
+      } else if (typeof p?.images === 'string' && p.images.trim()) {
+        for (const u of p.images.split(',')) if (u.trim()) list.push(u.trim());
+      }
+      if (p?.image && String(p.image).trim()) list.unshift(String(p.image).trim());
+
+      const ov = state.mediaOverrides?.[String(p?.id)];
+      if (Array.isArray(ov?.extraPhotos)) {
+        for (const u of ov.extraPhotos) if (u && String(u).trim()) list.push(String(u).trim());
+      }
+
+      const unique = [...new Set(list)];
+      return unique.length ? unique : ['logo.png'];
+    }
+
+    function getProductGlbUrl(p) {
+      if (modalState.productId && String(p?.id) === String(modalState.productId) && modalState.localGlbObjectUrl) {
+        return modalState.localGlbObjectUrl;
+      }
+      const ov = state.mediaOverrides?.[String(p?.id)];
+      if (ov?.glbUrl) return String(ov.glbUrl).trim();
+      return p?.glb_url ? String(p.glb_url).trim() : '';
     }
 
     function getProductStock(id) {
@@ -391,11 +506,17 @@
       grid.innerHTML = state.randomFive.map((p, idx) => {
         const num = String(idx + 1).padStart(2, '0');
         const stock = Number(p.stock ?? 0);
+        const photos = getProductPhotos(p);
+        const has3d = Boolean(getProductGlbUrl(p));
         return `
           <article class="group flex flex-col">
             <button type="button" onclick="openProductModal(${p.id})" class="product-media relative aspect-square rounded-2xl bg-carbon border border-edge overflow-hidden mb-3.5 text-left product-card">
               <span class="num absolute top-3 left-3 z-10 text-[11px] font-medium text-zinc-300 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">${num}</span>
-              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
+              <div class="absolute top-3 right-3 z-10 flex items-center gap-1">
+                ${has3d ? '<span class="text-[10px] font-medium text-orange-300 bg-black/65 px-2 py-0.5 rounded-full">3D</span>' : ''}
+                ${photos.length > 1 ? `<span class="num text-[10px] text-zinc-200 bg-black/65 px-2 py-0.5 rounded-full">${photos.length} foto</span>` : ''}
+              </div>
+              <img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
             </button>
             <span class="text-[10px] uppercase tracking-[0.16em] text-zinc-500">${escapeHtml(p.category || 'Custom')}</span>
             <div class="flex items-baseline justify-between gap-2 mt-1">
@@ -436,12 +557,23 @@
       const pag = document.getElementById('paginationBar');
       const countText = document.getElementById('storefrontCountText');
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const onlyInStock = Boolean(document.getElementById('onlyInStockToggle')?.checked);
+      const only3d = Boolean(document.getElementById('only3dToggle')?.checked);
+      const sortMode = document.getElementById('sortSelect')?.value || 'default';
 
-      const filtered = state.products.filter(p => {
+      let filtered = state.products.filter(p => {
         const catOk = state.activeCategory === 'Tümü' || (p.category || '').trim() === state.activeCategory;
         const qOk = !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q);
-        return catOk && qOk;
+        const stockOk = !onlyInStock || Number(p.stock ?? 0) > 0;
+        const glbOk = !only3d || Boolean(getProductGlbUrl(p));
+        return catOk && qOk && stockOk && glbOk;
       });
+
+      if (sortMode === 'price_asc') {
+        filtered = [...filtered].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      } else if (sortMode === 'price_desc') {
+        filtered = [...filtered].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      }
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
@@ -460,11 +592,17 @@
       grid.innerHTML = pageItems.map((p, idx) => {
         const num = String(start + idx + 1).padStart(2, '0');
         const stock = Number(p.stock ?? 0);
+        const photos = getProductPhotos(p);
+        const has3d = Boolean(getProductGlbUrl(p));
         return `
           <article class="group product-card bg-carbon border border-edge rounded-2xl overflow-hidden flex flex-col">
             <button type="button" onclick="openProductModal(${p.id})" class="product-media relative aspect-square bg-panel overflow-hidden text-left">
               <span class="num absolute top-3 left-3 z-10 text-[11px] font-medium text-zinc-300 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">${num}</span>
-              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
+              <div class="absolute top-3 right-3 z-10 flex items-center gap-1">
+                ${has3d ? '<span class="text-[10px] font-medium text-orange-300 bg-black/65 px-2 py-0.5 rounded-full">3D</span>' : ''}
+                ${photos.length > 1 ? `<span class="num text-[10px] text-zinc-200 bg-black/65 px-2 py-0.5 rounded-full">${photos.length} foto</span>` : ''}
+              </div>
+              <img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
             </button>
             <div class="p-4 flex flex-col flex-1 gap-2">
               <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
@@ -502,9 +640,120 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function renderModalMedia() {
+      const p = state.products.find(item => String(item.id) === String(modalState.productId));
+      if (!p) return;
+
+      const photos = getProductPhotos(p);
+      if (modalState.photoIndex >= photos.length) modalState.photoIndex = 0;
+      if (modalState.photoIndex < 0) modalState.photoIndex = photos.length - 1;
+
+      const glbUrl = getProductGlbUrl(p);
+      const media = document.getElementById('modalMediaContainer');
+      const galleryControls = document.getElementById('modalGalleryControls');
+      const tabPhotoBtn = document.getElementById('tabPhotoBtn');
+      const tab3dBtn = document.getElementById('tab3dBtn');
+      const glbStatus = document.getElementById('modalGlbStatus');
+
+      const is3d = modalState.tab === '3d';
+      tabPhotoBtn.className = `px-3.5 py-1 rounded-full font-medium transition-colors ${!is3d ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'}`;
+      tab3dBtn.className = `px-3.5 py-1 rounded-full font-medium transition-colors ${is3d ? 'bg-orange-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}`;
+
+      glbStatus.textContent = modalState.localGlbObjectUrl
+        ? 'Yerel .GLB yüklendi'
+        : glbUrl
+          ? 'Hazır (.GLB)'
+          : 'Yok (GLB Yükle ile ekle)';
+
+      if (is3d) {
+        galleryControls.classList.add('hidden');
+        if (glbUrl) {
+          media.innerHTML = `<model-viewer src="${escapeHtml(glbUrl)}" poster="${escapeHtml(photos[0])}" camera-controls auto-rotate shadow-intensity="1"></model-viewer>`;
+        } else {
+          media.innerHTML = `
+            <div class="p-6 text-center space-y-3">
+              <p class="text-sm text-zinc-300">Bu ürün için 3D .GLB modeli yok.</p>
+              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-500 text-zinc-950 text-xs font-semibold cursor-pointer hover:bg-orange-400 transition-colors">
+                <span>.GLB Dosyası Seç</span>
+                <input type="file" accept=".glb,model/gltf-binary" class="hidden" onchange="handleGlbUpload(event)" />
+              </label>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      galleryControls.classList.remove('hidden');
+      media.innerHTML = `<img src="${escapeHtml(photos[modalState.photoIndex])}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />`;
+
+      const thumbs = document.getElementById('modalThumbs');
+      thumbs.innerHTML = photos.map((url, i) => `
+        <button type="button" onclick="modalState.photoIndex = ${i}; renderModalMedia();" class="w-12 h-12 rounded-lg overflow-hidden border shrink-0 ${i === modalState.photoIndex ? 'border-orange-500' : 'border-edge opacity-65 hover:opacity-100'}">
+          <img src="${escapeHtml(url)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    function switchModalTab(tab) {
+      modalState.tab = tab;
+      renderModalMedia();
+    }
+
+    function stepGallery(delta) {
+      const p = state.products.find(item => String(item.id) === String(modalState.productId));
+      if (!p) return;
+      const len = getProductPhotos(p).length;
+      modalState.photoIndex = (modalState.photoIndex + delta + len) % len;
+      renderModalMedia();
+    }
+
+    function addGalleryPhotoUrl() {
+      const input = document.getElementById('extraPhotoInput');
+      const url = (input?.value || '').trim();
+      if (!url || !modalState.productId) return;
+      const key = String(modalState.productId);
+      const current = state.mediaOverrides[key] || {};
+      const extraPhotos = Array.isArray(current.extraPhotos) ? current.extraPhotos : [];
+      if (!extraPhotos.includes(url)) extraPhotos.push(url);
+      state.mediaOverrides[key] = { ...current, extraPhotos };
+      saveMediaOverrides();
+      input.value = '';
+      const p = state.products.find(item => String(item.id) === key);
+      if (p) modalState.photoIndex = getProductPhotos(p).length - 1;
+      modalState.tab = 'photo';
+      renderModalMedia();
+      renderFeaturedFive();
+      renderStorefront();
+      showToast('Ek fotoğraf eklendi.', 'success');
+    }
+
+    function handleGlbUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file || !modalState.productId) return;
+      if (!file.name.toLowerCase().endsWith('.glb')) {
+        return showToast('Lütfen .glb uzantılı dosya seçin.', 'error');
+      }
+      if (modalState.localGlbObjectUrl) URL.revokeObjectURL(modalState.localGlbObjectUrl);
+      modalState.localGlbObjectUrl = URL.createObjectURL(file);
+      modalState.tab = '3d';
+      renderModalMedia();
+      renderFeaturedFive();
+      renderStorefront();
+      showToast(`${file.name} 3D önizlemeye yüklendi.`, 'success');
+      event.target.value = '';
+    }
+
     function openProductModal(id) {
       const p = state.products.find(item => String(item.id) === String(id));
       if (!p) return;
+      if (modalState.localGlbObjectUrl) {
+        URL.revokeObjectURL(modalState.localGlbObjectUrl);
+        modalState.localGlbObjectUrl = null;
+      }
+      modalState.productId = p.id;
+      modalState.photoIndex = 0;
+      modalState.tab = 'photo';
+
       document.getElementById('modalTitle').textContent = p.name || 'Ürün Detayı';
       document.getElementById('modalCategory').textContent = p.category || 'Custom';
       document.getElementById('modalDescription').textContent = p.description || '1:64 ölçek özel üretim parça.';
@@ -513,13 +762,12 @@
       const stockEl = document.getElementById('modalStock');
       stockEl.textContent = stock > 0 ? `${stock} adet` : 'Tükendi';
       stockEl.className = `num text-sm font-medium ${stock > 0 ? 'text-emerald-400' : 'text-zinc-500'}`;
-      const media = document.getElementById('modalMediaContainer');
-      media.innerHTML = p.glb_url
-        ? `<model-viewer src="${escapeHtml(p.glb_url)}" poster="${escapeHtml(p.image || 'logo.png')}" camera-controls auto-rotate></model-viewer>`
-        : `<img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />`;
+
       const btn = document.getElementById('modalAddToCartBtn');
       btn.disabled = stock <= 0;
       btn.onclick = () => { addToCart(p.id); closeProductModal(); };
+
+      renderModalMedia();
       const modal = document.getElementById('productModal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
@@ -527,6 +775,11 @@
     function closeProductModal() {
       const modal = document.getElementById('productModal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
+      if (modalState.localGlbObjectUrl) {
+        URL.revokeObjectURL(modalState.localGlbObjectUrl);
+        modalState.localGlbObjectUrl = null;
+      }
+      modalState.productId = null;
     }
 
     function loadCart() {
@@ -561,11 +814,12 @@
       const p = state.products.find(item => String(item.id) === String(id));
       const maxStock = Math.max(0, Number(p?.stock ?? 0));
       if (!p || maxStock <= 0) return showToast('Ürün stokta yok.', 'error');
+      const primaryPhoto = getProductPhotos(p)[0];
       const existing = state.cart.find(i => String(i.id) === String(p.id));
       const currentQty = existing ? Number(existing.qty) || 0 : 0;
       if (currentQty >= maxStock) return showToast(`En fazla ${maxStock} adet ekleyebilirsiniz.`, 'error');
       if (existing) existing.qty = currentQty + 1;
-      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), image: p.image || 'logo.png', qty: 1 });
+      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), image: primaryPhoto, qty: 1 });
       saveCart(); updateCartBadge(); renderCart();
       showToast(`${p.name} sepete eklendi.`, 'success');
     }
@@ -743,6 +997,7 @@
     }
 
     document.getElementById('yearSpan').textContent = String(new Date().getFullYear());
+    loadMediaOverrides();
     loadCart();
     updateCartBadge();
     loadFromSupabase();
