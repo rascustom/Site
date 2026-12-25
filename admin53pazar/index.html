@@ -1,64 +1,40 @@
-<div id="adminMediaUploadBox" style="background:#0f0f12;border:1px solid #232329;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;">
-  <div style="display:flex;flex-direction:column;gap:8px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <label for="adminImagesInput" style="font-size:12px;font-weight:500;color:#e4e4e7;">
-        Ek Fotoğraflar (Birden fazla seçebilirsin)
-      </label>
-      <button type="button" onclick="clearAdminSelectedImages()" style="font-size:11px;color:#fb923c;background:none;border:none;cursor:pointer;">
-        Seçimi temizle
-      </button>
-    </div>
-    <input id="adminImagesInput" type="file" accept="image/*" multiple onchange="renderAdminImagesPreview()" style="font-size:12px;color:#d4d4d8;" />
-    <div id="adminImagesPreview" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-  </div>
+async function uploadAdminMediaToBucket(file, folder) {
+  const safe = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const path = `${folder}/${safe}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/products/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return `${SUPABASE_URL}/storage/v1/object/public/products/${path}`;
+}
 
-  <div style="border-top:1px solid #232329;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <label for="adminGlbInput" style="font-size:12px;font-weight:500;color:#e4e4e7;">
-        3D Model (.GLB)
-      </label>
-      <button type="button" onclick="clearAdminSelectedGlb()" style="font-size:11px;color:#fb923c;background:none;border:none;cursor:pointer;">
-        GLB temizle
-      </button>
-    </div>
-    <input id="adminGlbInput" type="file" accept=".glb,model/gltf-binary" onchange="renderAdminGlbInfo()" style="font-size:12px;color:#d4d4d8;" />
-    <p id="adminGlbCurrent" style="margin:0;font-size:11px;color:#a1a1aa;">Henüz .glb seçilmedi.</p>
-  </div>
-</div>
+async function collectAdminMediaPayload(existingProduct = null) {
+  const images = Array.isArray(existingProduct?.images) ? [...existingProduct.images] : [];
+  if (existingProduct?.image && !images.includes(existingProduct.image)) {
+    images.unshift(existingProduct.image);
+  }
 
-<script>
-  function renderAdminImagesPreview() {
-    const input = document.getElementById('adminImagesInput');
-    const box = document.getElementById('adminImagesPreview');
-    if (!input || !box) return;
-    box.innerHTML = '';
-    Array.from(input.files || []).forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = file.name;
-      img.onload = () => URL.revokeObjectURL(url);
-      img.style.cssText = 'width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #232329;background:#151519;';
-      box.appendChild(img);
-    });
+  const photoFiles = Array.from(document.getElementById('adminImagesInput')?.files || []);
+  for (const file of photoFiles) {
+    images.push(await uploadAdminMediaToBucket(file, 'photos'));
   }
-  function clearAdminSelectedImages() {
-    const input = document.getElementById('adminImagesInput');
-    const box = document.getElementById('adminImagesPreview');
-    if (input) input.value = '';
-    if (box) box.innerHTML = '';
+
+  let glb_url = existingProduct?.glb_url || null;
+  const glbFile = document.getElementById('adminGlbInput')?.files?.[0];
+  if (glbFile) {
+    glb_url = await uploadAdminMediaToBucket(glbFile, 'models');
   }
-  function renderAdminGlbInfo() {
-    const input = document.getElementById('adminGlbInput');
-    const label = document.getElementById('adminGlbCurrent');
-    if (!input || !label) return;
-    const file = input.files?.[0];
-    if (!file) { label.textContent = 'Henüz .glb seçilmedi.'; return; }
-    label.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-  }
-  function clearAdminSelectedGlb() {
-    const input = document.getElementById('adminGlbInput');
-    if (input) input.value = '';
-    renderAdminGlbInfo();
-  }
-</script>
+
+  return {
+    image: images[0] || existingProduct?.image || 'logo.png',
+    images,
+    glb_url
+  };
+}
