@@ -9,6 +9,7 @@
     .panel { width:min(95vw,1040px); margin:24px auto; }
     input { width:100%; padding:11px; border-radius:10px; border:1px solid #383838; background:#0d0d0d; color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:10px; }
     button { padding:10px 14px; border:0; border-radius:10px; background:#ff6a00; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
+    button:disabled { opacity:0.55; cursor:not-allowed; }
     .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
     .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
     .tab-btn { background:#1c1c1f; color:#d4d4d8; border:1px solid #2f2f35; }
@@ -28,14 +29,14 @@
       <h1 style="margin:0;">RasCustom Yönetim Paneli</h1>
       <div style="display:flex;gap:8px;">
         <a href="/" style="color:#fff;background:#2b2b2b;padding:9px 14px;border-radius:10px;text-decoration:none;font-size:13px;">Vitrine Dön</a>
-        <button style="background:#27272a;" onclick="loadOrders()">Yenile</button>
+        <button type="button" style="background:#27272a;" onclick="loadOrders()">Yenile</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtn-orders" onclick="switchTab('orders')">Sepetler (<span id="pendingCount">0</span>)</button>
-      <button class="tab-btn" id="tabBtn-products" onclick="switchTab('products')">Ürünler</button>
-      <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')">Ayarlar</button>
+      <button type="button" class="tab-btn active" id="tabBtn-orders" onclick="switchTab('orders')">Sepetler (<span id="pendingCount">0</span>)</button>
+      <button type="button" class="tab-btn" id="tabBtn-products" onclick="switchTab('products')">Ürünler</button>
+      <button type="button" class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')">Ayarlar</button>
     </div>
 
     <div id="tab-orders" class="card"><div id="ordersList">Yükleniyor...</div></div>
@@ -49,13 +50,13 @@
       </div>
       <input id="pImg" placeholder="İsteğe bağlı görsel URL veya /logo.png" />
       <input id="pFile" type="file" accept="image/*" />
-      <button id="addProdBtn" onclick="addProd()">Ürünü Ekle</button>
+      <button type="button" id="addProdBtn" onclick="addProd()">Ürünü Ekle</button>
       <div id="prodList" style="margin-top:16px;"></div>
     </div>
 
     <div id="tab-settings" class="card" style="display:none;">
       <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
-      <button onclick="saveSettings()">Kaydet</button>
+      <button type="button" onclick="saveSettings()">Kaydet</button>
     </div>
   </div>
 
@@ -105,9 +106,9 @@
                 <div style="font-size:13px;color:#d4d4d8;margin-top:4px;">${items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>
               </div>
               <div style="display:flex;gap:6px;">
-                ${pending ? `<button style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
-                ${pending ? `<button style="background:#9a3412;" onclick="deleteOrder(${o.id})">Reddet</button>` : ''}
-                <button style="background:#7a1f1f;" onclick="deleteOrder(${o.id})">Sil</button>
+                ${pending ? `<button type="button" style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
+                ${pending ? `<button type="button" style="background:#9a3412;" onclick="deleteOrder(${o.id})">Reddet</button>` : ''}
+                <button type="button" style="background:#7a1f1f;" onclick="deleteOrder(${o.id})">Sil</button>
               </div>
             </div>
           `;
@@ -118,42 +119,54 @@
     }
 
     async function approveOrder(id) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}&select=*`, { headers });
-      const order = (await res.json())?.[0];
-      if (!order) return;
-      for (const item of (order.items || [])) {
-        const pRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${item.id}&select=*`, { headers });
-        const prod = (await pRes.json())?.[0];
-        if (!prod) continue;
-        const nextStock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
-        await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${prod.id}`, {
-          method: 'PATCH', headers, body: JSON.stringify({ stock: nextStock })
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}&select=*`, { headers });
+        const order = (await res.json())?.[0];
+        if (!order) return;
+        for (const item of (order.items || [])) {
+          const pRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${item.id}&select=*`, { headers });
+          const prod = (await pRes.json())?.[0];
+          if (!prod) continue;
+          const nextStock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
+          await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${prod.id}`, {
+            method: 'PATCH', headers, body: JSON.stringify({ stock: nextStock })
+          });
+        }
+        await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
+          method: 'PATCH', headers, body: JSON.stringify({ status: 'approved' })
         });
+        await loadOrders();
+      } catch (e) {
+        alert('Onay hatası: ' + e.message);
       }
-      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
-        method: 'PATCH', headers, body: JSON.stringify({ status: 'approved' })
-      });
-      loadOrders();
     }
 
     async function deleteOrder(id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, { method: 'DELETE', headers });
-      loadOrders();
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, { method: 'DELETE', headers });
+        await loadOrders();
+      } catch (e) {
+        alert('Silme hatası: ' + e.message);
+      }
     }
 
     async function loadProducts() {
       const box = document.getElementById('prodList');
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers });
-      const items = await res.json();
-      box.innerHTML = (items || []).map(p => `
-        <div class="list-item">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img class="thumb" src="${p.image || '/logo.png'}" onerror="this.src='/logo.png'" />
-            <div><strong>${p.name}</strong> · ${p.price || 0} TL · Stok: <strong>${p.stock ?? 0}</strong></div>
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers });
+        const items = await res.json();
+        box.innerHTML = (items || []).map(p => `
+          <div class="list-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img class="thumb" src="${p.image || '/logo.png'}" onerror="this.src='/logo.png'" />
+              <div><strong>${p.name}</strong> · ${p.price || 0} TL · Stok: <strong>${p.stock ?? 0}</strong></div>
+            </div>
+            <button type="button" style="background:#7a1f1f;" onclick="delProd(${p.id})">Sil</button>
           </div>
-          <button style="background:#7a1f1f;" onclick="delProd(${p.id})">Sil</button>
-        </div>
-      `).join('');
+        `).join('');
+      } catch (e) {
+        box.innerHTML = 'Ürünler yüklenemedi: ' + e.message;
+      }
     }
 
     async function uploadProductImage(file) {
@@ -191,7 +204,7 @@
           imageUrl = await uploadProductImage(fileInput.files[0]);
         }
 
-        await fetch(`${SUPABASE_URL}/rest/v1/products`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -202,6 +215,7 @@
             image: imageUrl
           })
         });
+        if (!res.ok) throw new Error(await res.text());
 
         document.getElementById('pName').value = '';
         document.getElementById('pCat').value = '';
@@ -218,23 +232,34 @@
     }
 
     async function delProd(id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
-      loadProducts();
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
+        await loadProducts();
+      } catch (e) {
+        alert('Silme hatası: ' + e.message);
+      }
     }
 
     async function loadSettings() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
-      const rows = await res.json();
-      if (rows?.[0]) document.getElementById('waInput').value = rows[0].whatsapp || '';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
+        const rows = await res.json();
+        if (rows?.[0]) document.getElementById('waInput').value = rows[0].whatsapp || '';
+      } catch {}
     }
 
     async function saveSettings() {
-      await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ whatsapp: document.getElementById('waInput').value.trim() })
-      });
-      alert('Kaydedildi.');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ whatsapp: document.getElementById('waInput').value.trim() })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        alert('Kaydedildi.');
+      } catch (e) {
+        alert('Kaydetme hatası: ' + e.message);
+      }
     }
 
     loadOrders();
