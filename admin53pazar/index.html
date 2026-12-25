@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RasCustom Admin</title>
+  <style>
+    body { margin:0; background:#0d0d0d; color:#f5f5f5; font-family:system-ui,-apple-system,sans-serif; }
+    .panel { width:min(95vw,1040px); margin:24px auto; }
+    input { width:100%; padding:11px; border-radius:10px; border:1px solid #383838; background:#0d0d0d; color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:10px; }
+    button { padding:10px 14px; border:0; border-radius:10px; background:#ff6a00; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .tab-btn { background:#1c1c1f; color:#d4d4d8; border:1px solid #2f2f35; }
+    .tab-btn.active { background:#ff6a00; color:#fff; border-color:#ff6a00; }
+    .card { background:#171717; border:1px solid #2c2c2c; border-radius:14px; padding:18px; margin-bottom:16px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #262626; gap:12px; flex-wrap:wrap; }
+    .thumb { width:48px; height:48px; border-radius:8px; object-fit:cover; background:#0d0d0d; border:1px solid #2c2c2c; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .b-pending { background:#3a2b0d; color:#fbbf24; }
+    .b-approved { background:#0f3320; color:#34d399; }
+    .b-3d { background:#2b1a0c; color:#fb923c; margin-left:6px; }
+    .media-box { background:#0d0d0d; border:1px solid #2c2c2c; border-radius:12px; padding:12px; margin-bottom:12px; }
+    .media-label { display:block; font-size:12px; font-weight:600; color:#e4e4e7; margin-bottom:6px; }
+    .preview-strip { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .hint { font-size:12px; color:#a1a1aa; margin:0; }
+  </style>
+</head>
+<body>
+  <div class="panel" id="panelBox">
+    <div class="top">
+      <h1 style="margin:0;">RasCustom Yönetim Paneli</h1>
+      <div style="display:flex;gap:8px;">
+        <a href="/" style="color:#fff;background:#2b2b2b;padding:9px 14px;border-radius:10px;text-decoration:none;font-size:13px;">Vitrine Dön</a>
+        <button style="background:#27272a;" onclick="loadOrders()">Yenile</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn-orders" onclick="switchTab('orders')">Sepetler (<span id="pendingCount">0</span>)</button>
+      <button class="tab-btn" id="tabBtn-products" onclick="switchTab('products')">Ürünler</button>
+      <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')">Ayarlar</button>
+    </div>
+
+    <div id="tab-orders" class="card"><div id="ordersList">Yükleniyor...</div></div>
+
+    <div id="tab-products" class="card" style="display:none;">
+      <div class="row">
+        <input id="pName" placeholder="Ürün adı" />
+        <input id="pCat" placeholder="Kategori" />
+        <input id="pPrice" type="number" placeholder="Fiyat" />
+        <input id="pStock" type="number" placeholder="Stok" />
+      </div>
+      <input id="pImg" placeholder="İsteğe bağlı ana görsel URL veya /logo.png" />
+      <input id="pFile" type="file" accept="image/*" />
+
+      <div class="media-box">
+        <label class="media-label" for="pExtraFiles">Ek Fotoğraflar (Birden fazla seçebilirsin)</label>
+        <input id="pExtraFiles" type="file" accept="image/*" multiple onchange="renderExtraPreview()" style="margin-bottom:6px;" />
+        <div id="pExtraPreview" class="preview-strip"></div>
+
+        <label class="media-label" for="pGlbFile" style="margin-top:8px;">3D Model (.GLB)</label>
+        <input id="pGlbFile" type="file" accept=".glb,model/gltf-binary" onchange="renderGlbInfo()" style="margin-bottom:4px;" />
+        <p id="pGlbInfo" class="hint">Henüz .glb seçilmedi.</p>
+      </div>
+
+      <button id="addProdBtn" onclick="addProd()">Ürünü Ekle</button>
+      <div id="prodList" style="margin-top:16px;"></div>
+    </div>
+
+    <div id="tab-settings" class="card" style="display:none;">
+      <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
+      <button onclick="saveSettings()">Kaydet</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    };
+
+    function switchTab(tab) {
+      ['orders', 'products', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'orders') loadOrders();
+      if (tab === 'products') loadProducts();
+      if (tab === 'settings') loadSettings();
+    }
+
+    function renderExtraPreview() {
+      const input = document.getElementById('pExtraFiles');
+      const box = document.getElementById('pExtraPreview');
+      if (!input || !box) return;
+      box.innerHTML = '';
+      Array.from(input.files || []).forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'thumb';
+        img.onload = () => URL.revokeObjectURL(url);
+        box.appendChild(img);
+      });
+    }
+
+    function renderGlbInfo() {
+      const input = document.getElementById('pGlbFile');
+      const info = document.getElementById('pGlbInfo');
+      if (!input || !info) return;
+      const file = input.files?.[0];
+      if (!file) {
+        info.textContent = 'Henüz .glb seçilmedi.';
+        return;
+      }
+      info.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+    }
+
+    async function loadOrders() {
+      const box = document.getElementById('ordersList');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, { headers });
+        const orders = await res.json();
+        if (!Array.isArray(orders)) {
+          box.innerHTML = 'Sipariş tablosu okunamadı.';
+          return;
+        }
+        document.getElementById('pendingCount').textContent = orders.filter(o => o.status === 'pending').length;
+        if (!orders.length) {
+          box.innerHTML = 'Henüz sepet düşmedi.';
+          return;
+        }
+        box.innerHTML = orders.map(o => {
+          const items = Array.isArray(o.items) ? o.items : [];
+          const pending = o.status === 'pending';
+          return `
+            <div class="list-item">
+              <div>
+                <strong>#${o.id}</strong>
+                <span class="badge ${pending ? 'b-pending' : 'b-approved'}">${pending ? 'Bekliyor' : 'Onaylandı'}</span>
+                · ${o.customer_name || 'İsimsiz'} · <strong>${Number(o.total || 0).toFixed(2)} TL</strong>
+                <div style="font-size:13px;color:#d4d4d8;margin-top:4px;">${items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${pending ? `<button style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
+                ${pending ? `<button style="background:#9a3412;" onclick="deleteOrder(${o.id})">Reddet</button>` : ''}
+                <button style="background:#7a1f1f;" onclick="deleteOrder(${o.id})">Sil</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = 'Bağlantı hatası: ' + e.message;
+      }
+    }
+
+    async function approveOrder(id) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}&select=*`, { headers });
+      const order = (await res.json())?.[0];
+      if (!order) return;
+      for (const item of (order.items || [])) {
+        const pRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${item.id}&select=*`, { headers });
+        const prod = (await pRes.json())?.[0];
+        if (!prod) continue;
+        const nextStock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
+        await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${prod.id}`, {
+          method: 'PATCH', headers, body: JSON.stringify({ stock: nextStock })
+        });
+      }
+      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
+        method: 'PATCH', headers, body: JSON.stringify({ status: 'approved' })
+      });
+      loadOrders();
+    }
+
+    async function deleteOrder(id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, { method: 'DELETE', headers });
+      loadOrders();
+    }
+
+    async function loadProducts() {
+      const box = document.getElementById('prodList');
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers });
+      const items = await res.json();
+      box.innerHTML = (items || []).map(p => {
+        const extraCount = Array.isArray(p.images) ? p.images.length : 0;
+        return `
+          <div class="list-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img class="thumb" src="${p.image || '/logo.png'}" onerror="this.src='/logo.png'" />
+              <div>
+                <strong>${p.name}</strong> · ${p.price || 0} TL · Stok: <strong>${p.stock ?? 0}</strong>
+                ${extraCount > 1 ? `<span style="font-size:12px;color:#a1a1aa;"> · ${extraCount} foto</span>` : ''}
+                ${p.glb_url ? `<span class="badge b-3d">.GLB</span>` : ''}
+              </div>
+            </div>
+            <button style="background:#7a1f1f;" onclick="delProd(${p.id})">Sil</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function uploadToBucket(file, folder) {
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/products/${path}`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': file.type || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: file
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || 'Dosya yüklenemedi');
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/products/${path}`;
+    }
+
+    async function addProd() {
+      const name = document.getElementById('pName').value.trim();
+      if (!name) return;
+
+      const btn = document.getElementById('addProdBtn');
+      const fileInput = document.getElementById('pFile');
+      const extraInput = document.getElementById('pExtraFiles');
+      const glbInput = document.getElementById('pGlbFile');
+      const urlInput = document.getElementById('pImg').value.trim();
+      let imageUrl = urlInput || '/logo.png';
+      const images = [];
+
+      btn.disabled = true;
+      try {
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          imageUrl = await uploadToBucket(fileInput.files[0], 'items');
+        }
+        images.push(imageUrl);
+
+        if (extraInput && extraInput.files && extraInput.files.length) {
+          for (const f of Array.from(extraInput.files)) {
+            const extraUrl = await uploadToBucket(f, 'items');
+            if (!images.includes(extraUrl)) images.push(extraUrl);
+          }
+        }
+
+        let glbUrl = null;
+        if (glbInput && glbInput.files && glbInput.files[0]) {
+          const glbFile = glbInput.files[0];
+          if (!glbFile.name.toLowerCase().endsWith('.glb')) {
+            throw new Error('Sadece .glb uzantılı 3D model yükleyebilirsin.');
+          }
+          glbUrl = await uploadToBucket(glbFile, 'models');
+        }
+
+        const payload = {
+          name,
+          category: document.getElementById('pCat').value.trim(),
+          price: Number(document.getElementById('pPrice').value || 0),
+          stock: Number(document.getElementById('pStock').value || 0),
+          image: imageUrl,
+          images,
+          glb_url: glbUrl
+        };
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(await res.text());
+
+        document.getElementById('pName').value = '';
+        document.getElementById('pCat').value = '';
+        document.getElementById('pPrice').value = '';
+        document.getElementById('pStock').value = '';
+        document.getElementById('pImg').value = '';
+        if (fileInput) fileInput.value = '';
+        if (extraInput) extraInput.value = '';
+        if (glbInput) glbInput.value = '';
+        document.getElementById('pExtraPreview').innerHTML = '';
+        renderGlbInfo();
+        await loadProducts();
+      } catch (e) {
+        alert('Yükleme hatası: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function delProd(id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
+      loadProducts();
+    }
+
+    async function loadSettings() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
+      const rows = await res.json();
+      if (rows?.[0]) document.getElementById('waInput').value = rows[0].whatsapp || '';
+    }
+
+    async function saveSettings() {
+      await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ whatsapp: document.getElementById('waInput').value.trim() })
+      });
+      alert('Kaydedildi.');
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
+```[cite: 4]
+
+Not: `products` tablosunda `images` (`jsonb`) ve `glb_url` (`text`) sütunları açıksa doğrudan çalışır; eğer Supabase'de `images` sütunu henüz yoksa tek seferlik `alter table public.products add column if not exists images jsonb default '[]'::jsonb, add column if not exists glb_url text;` çalıştırman yeterli.
