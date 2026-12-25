@@ -157,4 +157,576 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="
+            <div class="relative rounded-3xl bg-carbon/90 border border-edge p-8 sm:p-10 flex flex-col items-center justify-center text-center">
+              <div class="w-full aspect-[4/3] flex items-center justify-center mb-5">
+                <img src="logo.png" alt="RasCustom" class="max-h-44 w-auto object-contain logo-blend" onerror="this.style.display='none'" />
+              </div>
+              <div class="w-full pt-5 border-t border-edge/80 flex items-center justify-between text-xs text-zinc-400">
+                <span class="uppercase tracking-[0.16em]">1:64 Scale</span>
+                <span class="text-zinc-500">.GLB &amp; WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div class="space-y-1">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-zinc-500">Seçki</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white">Öne çıkan 5 parça</h2>
+          </div>
+          <button type="button" onclick="showStorefrontView(event)" class="text-sm text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <span>Tüm kataloğu gör</span>
+            <span>↗</span>
+          </button>
+        </div>
+
+        <div id="featuredFiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5"></div>
+      </section>
+    </div>
+
+    <section id="storefrontView" class="hidden view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div class="space-y-1.5">
+          <button type="button" onclick="showHomeView(event)" class="text-xs text-zinc-400 hover:text-orange-400 transition-colors inline-flex items-center gap-1">
+            <span>← Ana sayfa</span>
+          </button>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Vitrin</h2>
+          <p id="storefrontCountText" class="num text-xs text-zinc-500">Katalog yükleniyor…</p>
+        </div>
+
+        <div class="w-full md:w-72">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="currentPage = 1; renderStorefront();"
+            placeholder="Parça veya kategori ara…"
+            class="w-full px-4 py-2.5 rounded-full bg-carbon border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-edge/80"></div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      <div id="paginationBar" class="flex items-center justify-center gap-2 mt-12 flex-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-edge/80 bg-carbon py-8 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <span class="num">© <span id="yearSpan">2026</span> RasCustom</span>
+      <button type="button" onclick="showStorefrontView(event)" class="text-zinc-400 hover:text-white transition-colors">
+        Vitrine git ↗
+      </button>
+    </div>
+  </footer>
+
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4" onclick="if(event.target===this)closeProductModal()">
+    <div class="modal-enter bg-carbon border border-edge rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-edge/80">
+        <h3 id="modalTitle" class="font-display text-lg font-semibold text-white">Ürün Detayı</h3>
+        <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors">&times;</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-7 p-6 sm:p-7">
+        <div id="modalMediaContainer" class="aspect-square rounded-2xl bg-panel border border-edge overflow-hidden flex items-center justify-center"></div>
+        <div class="flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <span id="modalCategory" class="inline-block text-[11px] uppercase tracking-[0.16em] text-orange-400"></span>
+            <p id="modalDescription" class="text-sm text-zinc-300 leading-relaxed"></p>
+            <div class="pt-3 flex items-center justify-between border-t border-edge/80 text-sm">
+              <span class="text-zinc-500">Stok</span>
+              <span id="modalStock" class="num font-medium"></span>
+            </div>
+            <div class="flex items-center justify-between border-t border-edge/80 pt-3">
+              <span class="text-sm text-zinc-500">Fiyat</span>
+              <span id="modalPrice" class="num font-display text-2xl font-bold text-white"></span>
+            </div>
+          </div>
+          <button id="modalAddToCartBtn" type="button" class="w-full py-3.5 rounded-full font-semibold text-sm bg-orange-500 hover:bg-orange-400 text-zinc-950 transition-all duration-200 active:scale-[0.98] disabled:opacity-40">
+            Sepete ekle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="drawer-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="drawer-panel fixed inset-y-0 right-0 max-w-md w-full bg-carbon border-l border-edge flex flex-col shadow-2xl z-10">
+      <div class="px-6 py-5 border-b border-edge/80 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-white">Sepet</h3>
+          <p class="text-xs text-zinc-500">Stok sınırına göre otomatik kontrol edilir</p>
+        </div>
+        <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors">&times;</button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+      <div class="p-6 border-t border-edge/80 bg-obsidian/60 space-y-3">
+        <input id="customerNameInput" type="text" placeholder="Ad Soyad" class="w-full px-4 py-2.5 rounded-xl bg-carbon border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70 transition-colors" />
+        <input id="customerCityInput" type="text" placeholder="Şehir" class="w-full px-4 py-2.5 rounded-xl bg-carbon border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70 transition-colors" />
+        <input id="orderNoteInput" type="text" placeholder="Sipariş notu (isteğe bağlı)" class="w-full px-4 py-2.5 rounded-xl bg-carbon border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70 transition-colors" />
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-xs uppercase tracking-[0.14em] text-zinc-500">Toplam</span>
+          <span id="cartTotalText" class="num font-display text-xl font-bold text-white">₺0,00</span>
+        </div>
+        <button id="whatsappOrderBtn" type="button" onclick="submitWhatsAppOrder()" class="w-full py-3.5 rounded-full font-semibold text-sm bg-white hover:bg-orange-500 text-zinc-950 transition-colors duration-200 disabled:opacity-40">
+          WhatsApp ile siparişi tamamla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
+    const CART_KEY = 'rascustom_cart_v1';
+    const PAGE_SIZE = 20;
+
+    const sbHeaders = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    };
+
+    const state = {
+      categories: ['Tümü'],
+      activeCategory: 'Tümü',
+      products: [],
+      randomFive: [],
+      cart: [],
+      whatsappNumber: ''
+    };
+    let currentPage = 1;
+
+    function formatTRY(amount) {
+      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(Number(amount) || 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function cleanPhone(raw) {
+      return String(raw || '').replace(/\D/g, '');
+    }
+
+    function getProductStock(id) {
+      const p = state.products.find(item => String(item.id) === String(id));
+      return p ? Math.max(0, Number(p.stock ?? 0)) : 999999;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const cls = type === 'success'
+        ? 'bg-emerald-500 text-zinc-950 font-medium'
+        : type === 'error'
+          ? 'bg-rose-500 text-white font-medium'
+          : 'bg-panel text-zinc-100 border border-edge';
+      el.className = `toast-in px-4 py-2.5 rounded-full text-xs shadow-2xl ${cls}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 200);
+      }, 2500);
+    }
+
+    function showHomeView(e) {
+      if (e) e.preventDefault();
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('storefrontView').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showStorefrontView(e) {
+      if (e) e.preventDefault();
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('storefrontView').classList.remove('hidden');
+      renderCategoryTabs();
+      renderStorefront();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pickRandomFive(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, 5);
+    }
+
+    function renderFeaturedFive() {
+      const grid = document.getElementById('featuredFiveGrid');
+      if (!state.randomFive.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 rounded-2xl bg-carbon border border-edge text-sm text-zinc-500">Henüz ürün eklenmedi.</div>';
+        return;
+      }
+
+      grid.innerHTML = state.randomFive.map((p, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const stock = Number(p.stock ?? 0);
+        return `
+          <article class="group flex flex-col">
+            <button type="button" onclick="openProductModal(${p.id})" class="product-media relative aspect-square rounded-2xl bg-carbon border border-edge overflow-hidden mb-3.5 text-left product-card">
+              <span class="num absolute top-3 left-3 z-10 text-[11px] font-medium text-zinc-300 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">${num}</span>
+              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
+            </button>
+            <span class="text-[10px] uppercase tracking-[0.16em] text-zinc-500">${escapeHtml(p.category || 'Custom')}</span>
+            <div class="flex items-baseline justify-between gap-2 mt-1">
+              <h3 class="font-display text-sm font-semibold text-white truncate">${escapeHtml(p.name)}</h3>
+              <button type="button" ${stock > 0 ? '' : 'disabled'} onclick="addToCart(${p.id})" class="text-xs text-zinc-400 hover:text-orange-400 disabled:opacity-35 transition-colors whitespace-nowrap">
+                + Ekle
+              </button>
+            </div>
+            <span class="num text-sm text-zinc-200 mt-0.5">${formatTRY(p.price)}</span>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function rebuildCategories() {
+      const cats = [...new Set(state.products.map(p => (p.category || '').trim()).filter(Boolean))].sort();
+      state.categories = ['Tümü', ...cats];
+      if (!state.categories.includes(state.activeCategory)) state.activeCategory = 'Tümü';
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = state.categories.map(cat => {
+        const active = state.activeCategory === cat;
+        return `<button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      currentPage = 1;
+      renderCategoryTabs();
+      renderStorefront();
+    }
+
+    function renderStorefront() {
+      const grid = document.getElementById('productsGrid');
+      const pag = document.getElementById('paginationBar');
+      const countText = document.getElementById('storefrontCountText');
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = state.products.filter(p => {
+        const catOk = state.activeCategory === 'Tümü' || (p.category || '').trim() === state.activeCategory;
+        const qOk = !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      countText.textContent = `${filtered.length} parça · Sayfa ${currentPage}/${totalPages}`;
+
+      if (!pageItems.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-16 rounded-2xl bg-carbon border border-edge text-sm text-zinc-500">Bu filtrede parça bulunamadı.</div>';
+        pag.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = pageItems.map((p, idx) => {
+        const num = String(start + idx + 1).padStart(2, '0');
+        const stock = Number(p.stock ?? 0);
+        return `
+          <article class="group product-card bg-carbon border border-edge rounded-2xl overflow-hidden flex flex-col">
+            <button type="button" onclick="openProductModal(${p.id})" class="product-media relative aspect-square bg-panel overflow-hidden text-left">
+              <span class="num absolute top-3 left-3 z-10 text-[11px] font-medium text-zinc-300 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">${num}</span>
+              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />
+            </button>
+            <div class="p-4 flex flex-col flex-1 gap-2">
+              <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
+                <span class="text-zinc-500 truncate">${escapeHtml(p.category || 'Custom')}</span>
+                <span class="num ${stock > 0 ? 'text-emerald-400/90' : 'text-zinc-600'}">${stock > 0 ? `${stock} adet` : 'Tükendi'}</span>
+              </div>
+              <h3 class="font-display text-base font-semibold text-white truncate">${escapeHtml(p.name)}</h3>
+              <div class="mt-auto pt-3 flex items-center justify-between border-t border-edge/60">
+                <span class="num font-display text-base font-semibold text-white">${formatTRY(p.price)}</span>
+                <button type="button" ${stock > 0 ? '' : 'disabled'} onclick="addToCart(${p.id})" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-orange-500 text-white hover:text-zinc-950 transition-colors disabled:opacity-30">
+                  + Sepet
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (totalPages <= 1) {
+        pag.innerHTML = '';
+        return;
+      }
+
+      let html = `<button type="button" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3.5 py-2 rounded-full bg-carbon border border-edge text-xs text-zinc-300 disabled:opacity-35">Önceki</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button type="button" onclick="goPage(${i})" class="num w-9 h-9 rounded-full text-xs font-medium ${i === currentPage ? 'bg-white text-zinc-950' : 'bg-carbon border border-edge text-zinc-400 hover:text-white'}">${i}</button>`;
+      }
+      html += `<button type="button" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3.5 py-2 rounded-full bg-carbon border border-edge text-xs text-zinc-300 disabled:opacity-35">Sonraki</button>`;
+      pag.innerHTML = html;
+    }
+
+    function goPage(p) {
+      currentPage = Math.max(1, p);
+      renderStorefront();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openProductModal(id) {
+      const p = state.products.find(item => String(item.id) === String(id));
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = p.name || 'Ürün Detayı';
+      document.getElementById('modalCategory').textContent = p.category || 'Custom';
+      document.getElementById('modalDescription').textContent = p.description || '1:64 ölçek özel üretim parça.';
+      document.getElementById('modalPrice').textContent = formatTRY(p.price);
+      const stock = Number(p.stock ?? 0);
+      const stockEl = document.getElementById('modalStock');
+      stockEl.textContent = stock > 0 ? `${stock} adet` : 'Tükendi';
+      stockEl.className = `num text-sm font-medium ${stock > 0 ? 'text-emerald-400' : 'text-zinc-500'}`;
+      const media = document.getElementById('modalMediaContainer');
+      media.innerHTML = p.glb_url
+        ? `<model-viewer src="${escapeHtml(p.glb_url)}" poster="${escapeHtml(p.image || 'logo.png')}" camera-controls auto-rotate></model-viewer>`
+        : `<img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />`;
+      const btn = document.getElementById('modalAddToCartBtn');
+      btn.disabled = stock <= 0;
+      btn.onclick = () => { addToCart(p.id); closeProductModal(); };
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function loadCart() {
+      try { state.cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { state.cart = []; }
+    }
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
+    }
+    function updateCartBadge() {
+      document.getElementById('cartBadge').textContent = String(state.cart.reduce((s, i) => s + (Number(i.qty) || 0), 0));
+    }
+    function clampCartToStock(showNotice = false) {
+      if (!state.products.length) return;
+      let changed = false;
+      state.cart = state.cart.reduce((acc, item) => {
+        const prod = state.products.find(p => String(p.id) === String(item.id));
+        if (!prod) { acc.push(item); return acc; }
+        const maxStock = Math.max(0, Number(prod.stock ?? 0));
+        if (maxStock <= 0) { changed = true; return acc; }
+        const qty = Number(item.qty) || 1;
+        if (qty > maxStock) { changed = true; acc.push({ ...item, qty: maxStock }); }
+        else acc.push({ ...item, qty });
+        return acc;
+      }, []);
+      if (changed) {
+        saveCart();
+        updateCartBadge();
+        if (showNotice) showToast('Sepetteki adetler güncel stoğa göre ayarlandı.');
+      }
+    }
+    function addToCart(id) {
+      const p = state.products.find(item => String(item.id) === String(id));
+      const maxStock = Math.max(0, Number(p?.stock ?? 0));
+      if (!p || maxStock <= 0) return showToast('Ürün stokta yok.', 'error');
+      const existing = state.cart.find(i => String(i.id) === String(p.id));
+      const currentQty = existing ? Number(existing.qty) || 0 : 0;
+      if (currentQty >= maxStock) return showToast(`En fazla ${maxStock} adet ekleyebilirsiniz.`, 'error');
+      if (existing) existing.qty = currentQty + 1;
+      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), image: p.image || 'logo.png', qty: 1 });
+      saveCart(); updateCartBadge(); renderCart();
+      showToast(`${p.name} sepete eklendi.`, 'success');
+    }
+    function changeCartQty(id, delta) {
+      const idx = state.cart.findIndex(i => String(i.id) === String(id));
+      if (idx === -1) return;
+      const item = state.cart[idx];
+      const maxStock = getProductStock(item.id);
+      const next = (Number(item.qty) || 1) + delta;
+      if (next <= 0) state.cart.splice(idx, 1);
+      else if (delta > 0 && next > maxStock) {
+        item.qty = maxStock;
+        showToast(`Stokta en fazla ${maxStock} adet var.`, 'error');
+      } else item.qty = next;
+      saveCart(); updateCartBadge(); renderCart();
+    }
+    function openCart() {
+      renderCart();
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+    }
+    function closeCart() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.remove('is-open');
+      setTimeout(() => {
+        if (!drawer.classList.contains('is-open')) drawer.classList.add('hidden');
+      }, 340);
+    }
+    function renderCart() {
+      const box = document.getElementById('cartItemsContainer');
+      const totalEl = document.getElementById('cartTotalText');
+      const btn = document.getElementById('whatsappOrderBtn');
+      if (!state.cart.length) {
+        box.innerHTML = '<p class="text-sm text-zinc-500 text-center py-14">Sepetiniz boş.</p>';
+        totalEl.textContent = formatTRY(0);
+        btn.disabled = true;
+        return;
+      }
+      totalEl.textContent = formatTRY(state.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0));
+      btn.disabled = false;
+      box.innerHTML = state.cart.map(i => {
+        const prod = state.products.find(p => String(p.id) === String(i.id));
+        const maxStock = prod ? Math.max(0, Number(prod.stock ?? 0)) : null;
+        const atMax = maxStock !== null && (maxStock <= 0 || Number(i.qty) >= maxStock);
+        return `
+          <div class="flex items-center gap-3.5 bg-panel/80 border border-edge rounded-2xl p-3">
+            <img src="${escapeHtml(i.image || 'logo.png')}" onerror="this.src='logo.png'" class="w-14 h-14 rounded-xl object-cover bg-obsidian" />
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-white truncate">${escapeHtml(i.name)}</div>
+              <div class="num text-xs text-zinc-400 mt-0.5">${formatTRY(i.price)}${maxStock !== null ? ` · ${maxStock} stok` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeCartQty('${i.id}', -1)" class="w-7 h-7 rounded-full bg-obsidian border border-edge text-zinc-300 hover:text-white transition-colors">−</button>
+              <span class="num w-6 text-center text-xs font-medium">${i.qty}</span>
+              <button type="button" onclick="changeCartQty('${i.id}', 1)" ${atMax ? 'disabled' : ''} class="w-7 h-7 rounded-full bg-obsidian border border-edge text-zinc-300 hover:text-white disabled:opacity-30 transition-colors">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitWhatsAppOrder() {
+      if (!state.cart.length) return showToast('Sepetiniz boş.', 'error');
+      const btn = document.getElementById('whatsappOrderBtn');
+      btn.disabled = true;
+
+      try {
+        const ids = [...new Set(state.cart.map(i => i.id))];
+        const stockRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/products?id=in.(${ids.join(',')})&select=id,stock,name`,
+          { headers: sbHeaders }
+        );
+        if (stockRes.ok) {
+          const freshRows = await stockRes.json();
+          const stockMap = new Map((freshRows || []).map(r => [String(r.id), Number(r.stock ?? 0)]));
+          for (const item of state.cart) {
+            if (!stockMap.has(String(item.id))) continue;
+            const avail = stockMap.get(String(item.id));
+            if ((Number(item.qty) || 0) > avail) {
+              clampCartToStock(false);
+              renderCart();
+              btn.disabled = false;
+              return showToast(`${item.name} için en fazla ${avail} adet stok var.`, 'error');
+            }
+          }
+        }
+      } catch (_) {}
+
+      let phone = cleanPhone(state.whatsappNumber);
+      try {
+        const setRes = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=whatsapp`, { headers: sbHeaders });
+        if (setRes.ok) {
+          const rows = await setRes.json();
+          const freshPhone = cleanPhone(rows?.[0]?.whatsapp);
+          if (freshPhone) { phone = freshPhone; state.whatsappNumber = rows[0].whatsapp; }
+        }
+      } catch (_) {}
+
+      const customer = document.getElementById('customerNameInput').value.trim();
+      const city = document.getElementById('customerCityInput').value.trim();
+      const note = document.getElementById('orderNoteInput').value.trim();
+      const itemsPayload = state.cart.map(i => ({ id: i.id, name: i.name, price: Number(i.price || 0), qty: Number(i.qty || 1) }));
+      const total = itemsPayload.reduce((s, i) => s + i.price * i.qty, 0);
+
+      let orderId = null;
+      try {
+        const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+          method: 'POST',
+          headers: sbHeaders,
+          body: JSON.stringify({
+            customer_name: customer || 'İsimsiz',
+            customer_city: city,
+            note,
+            items: itemsPayload,
+            total,
+            status: 'pending'
+          })
+        });
+        if (!orderRes.ok) throw new Error(await orderRes.text());
+        const createdRows = await orderRes.json();
+        orderId = createdRows?.[0]?.id ?? null;
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        return showToast('Sipariş kaydedilemedi.', 'error');
+      }
+
+      const lines = itemsPayload.map(i => `• ${i.name} x${i.qty} (${formatTRY(i.price * i.qty)})`);
+      const msg = [
+        `Merhaba RasCustom, sipariş vermek istiyorum${orderId ? ` (#${orderId})` : ''}:`,
+        ...lines,
+        `Toplam: ${formatTRY(total)}`,
+        customer ? `Ad Soyad: ${customer}` : '',
+        city ? `Şehir: ${city}` : '',
+        note ? `Not: ${note}` : ''
+      ].filter(Boolean).join('\n');
+
+      state.cart = [];
+      saveCart(); updateCartBadge(); renderCart(); closeCart();
+      document.getElementById('customerNameInput').value = '';
+      document.getElementById('customerCityInput').value = '';
+      document.getElementById('orderNoteInput').value = '';
+      showToast(orderId ? `Sipariş #${orderId} oluşturuldu.` : 'Sipariş oluşturuldu.', 'success');
+
+      if (!phone) return showToast('WhatsApp numarası ayarlanmadı.', 'error');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    async function loadFromSupabase() {
+      try {
+        const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers: sbHeaders });
+        if (prodRes.ok) {
+          const data = await prodRes.json();
+          if (Array.isArray(data)) state.products = data;
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Ürünler yüklenemedi.', 'error');
+      }
+      try {
+        const setRes = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers: sbHeaders });
+        if (setRes.ok) {
+          const rows = await setRes.json();
+          state.whatsappNumber = rows?.[0]?.whatsapp || '';
+        }
+      } catch (_) {}
+
+      clampCartToStock(true);
+      state.randomFive = pickRandomFive(state.products);
+      rebuildCategories();
+      renderFeaturedFive();
+      renderCategoryTabs();
+      renderStorefront();
+    }
+
+    document.getElementById('yearSpan').textContent = String(new Date().getFullYear());
+    loadCart();
+    updateCartBadge();
+    loadFromSupabase();
+  </script>
+</body>
+</html>
