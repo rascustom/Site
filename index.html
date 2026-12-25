@@ -77,6 +77,63 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .toast-in { animation: toastIn 0.26s var(--ease-out) both; }
+    .stock-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px 7px 10px;
+      border-radius: 9999px;
+      background: #0f0f12;
+      border: 1px solid #232329;
+      color: #d4d4d8;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .stock-switch-wrap:hover {
+      border-color: rgba(249, 115, 22, 0.45);
+      color: #ffffff;
+    }
+    .stock-switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .stock-switch-track {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 9999px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+    .stock-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #a1a1aa;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+    }
+    .stock-switch-input:checked + .stock-switch-track {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: #f97316;
+    }
+    .stock-switch-input:checked + .stock-switch-track .stock-switch-thumb {
+      transform: translateX(15px);
+      background: #f97316;
+    }
+    .stock-switch-wrap:has(.stock-switch-input:checked) {
+      border-color: rgba(249, 115, 22, 0.65);
+      background: rgba(249, 115, 22, 0.08);
+      color: #fff7ed;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-orange-500/25 selection:text-orange-200 antialiased">
@@ -198,8 +255,16 @@
       <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-4 mb-4 border-b border-edge/80"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 mb-8 text-xs">
-        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-300 cursor-pointer hover:border-zinc-600 transition-colors">
-          <input id="onlyInStockToggle" type="checkbox" onchange="currentPage = 1; renderStorefront();" class="accent-orange-500 rounded" />
+        <label class="stock-switch-wrap">
+          <input
+            id="onlyInStockToggle"
+            type="checkbox"
+            class="stock-switch-input"
+            onchange="currentPage = 1; renderStorefront();"
+          />
+          <span class="stock-switch-track" aria-hidden="true">
+            <span class="stock-switch-thumb"></span>
+          </span>
           <span>Sadece stokta</span>
         </label>
 
