@@ -12,12 +12,19 @@
     input { width:100%; padding:12px; border-radius:10px; border:1px solid #383838; background:#0d0d0d; color:#fff; font-size:15px; box-sizing:border-box; margin-bottom:12px; }
     button { width:100%; padding:12px; border:0; border-radius:10px; background:#ff6a00; color:#fff; font-weight:700; font-size:15px; cursor:pointer; }
     .err { color:#ff6b6b; font-size:13px; margin-top:10px; min-height:18px; }
-    .panel { display:none; width:min(94vw,960px); padding:24px 0; }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+    .panel { display:none; width:min(95vw,1040px); padding:24px 0; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .tab-btn { width:auto; padding:9px 16px; border-radius:10px; background:#1c1c1f; color:#d4d4d8; border:1px solid #2f2f35; font-size:13px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:#ff6a00; color:#fff; border-color:#ff6a00; }
     .card { background:#171717; border:1px solid #2c2c2c; border-radius:14px; padding:18px; margin-bottom:16px; }
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
-    .btn-sm { width:auto; padding:9px 14px; font-size:13px; }
-    .list-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262626; gap:12px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .btn-sm { width:auto; padding:8px 12px; font-size:12px; border-radius:8px; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #262626; gap:12px; flex-wrap:wrap; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .b-pending { background:#3a2b0d; color:#fbbf24; }
+    .b-approved { background:#0f3320; color:#34d399; }
+    .order-items { margin:8px 0 0; padding-left:18px; color:#d4d4d8; font-size:13px; }
   </style>
 </head>
 <body>
@@ -38,16 +45,18 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2 style="margin:0 0 12px; font-size:16px;">Mağaza Ayarları</h2>
-      <div class="row">
-        <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
-        <input id="newPassInput" placeholder="Yeni şifre (opsiyonel, bu cihaz)" />
-      </div>
-      <button class="btn-sm" id="saveSettingsBtn">Ayarları Kaydet</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">Sepetler / Siparişler (<span id="pendingCount">0</span>)</button>
+      <button class="tab-btn" data-tab="products" onclick="switchTab('products')">Ürünler</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Ayarlar</button>
     </div>
 
-    <div class="card">
+    <div id="tab-orders" class="card">
+      <h2 style="margin:0 0 12px; font-size:16px;">Gelen Sepetler</h2>
+      <div id="ordersList"></div>
+    </div>
+
+    <div id="tab-products" class="card" style="display:none;">
       <h2 style="margin:0 0 12px; font-size:16px;">Yeni Ürün Ekle</h2>
       <div class="row">
         <input id="pName" placeholder="Ürün adı" />
@@ -57,11 +66,17 @@
       </div>
       <input id="pImg" placeholder="Görsel URL veya /logo.png" />
       <button class="btn-sm" id="addProdBtn">Ürünü Ekle</button>
+      <h2 style="margin:20px 0 8px; font-size:16px;">Ürünler</h2>
+      <div id="prodList"></div>
     </div>
 
-    <div class="card">
-      <h2 style="margin:0 0 8px; font-size:16px;">Ürünler</h2>
-      <div id="prodList"></div>
+    <div id="tab-settings" class="card" style="display:none;">
+      <h2 style="margin:0 0 12px; font-size:16px;">Mağaza Ayarları</h2>
+      <div class="row">
+        <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
+        <input id="newPassInput" placeholder="Yeni şifre (opsiyonel, bu cihaz)" />
+      </div>
+      <button class="btn-sm" id="saveSettingsBtn">Ayarları Kaydet</button>
     </div>
   </div>
 
@@ -83,6 +98,18 @@
     const panelBox = document.getElementById('panelBox');
     const errMsg = document.getElementById('errMsg');
 
+    function switchTab(tab) {
+      ['orders', 'products', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'orders') renderOrders();
+      if (tab === 'products') renderProducts();
+      if (tab === 'settings') loadSettings();
+    }
+
     async function loadSettings() {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
       const rows = await res.json();
@@ -99,16 +126,99 @@
       }
       list.innerHTML = items.map(item => `
         <div class="list-item">
-          <div><strong>${item.name}</strong> · ${item.category || '-'} · ${item.price || 0} TL · Stok: ${item.stock || 0}</div>
+          <div><strong>${item.name}</strong> · ${item.category || '-'} · ${item.price || 0} TL · Stok: <strong>${item.stock ?? 0}</strong></div>
           <button class="btn-sm" style="background:#7a1f1f;" onclick="delProd(${item.id})">Sil</button>
         </div>
       `).join('');
     }
 
+    async function renderOrders() {
+      const list = document.getElementById('ordersList');
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, { headers });
+      const orders = await res.json();
+      if (!Array.isArray(orders)) return;
+
+      const pendingCount = orders.filter(o => o.status === 'pending').length;
+      document.getElementById('pendingCount').textContent = String(pendingCount);
+
+      if (!orders.length) {
+        list.innerHTML = '<p style="margin:0;">Henüz sepet/sipariş düşmedi.</p>';
+        return;
+      }
+
+      list.innerHTML = orders.map(o => {
+        const items = Array.isArray(o.items) ? o.items : [];
+        const isPending = o.status === 'pending';
+        return `
+          <div class="list-item">
+            <div style="flex:1; min-width:240px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>#${o.id}</strong>
+                <span class="badge ${isPending ? 'b-pending' : 'b-approved'}">${isPending ? 'Bekliyor' : 'Onaylandı'}</span>
+                <span>${o.customer_name || 'İsimsiz'}</span>
+                ${o.customer_city ? `<span style="color:#a1a1aa;">· ${o.customer_city}</span>` : ''}
+                <strong>· ${Number(o.total || 0).toFixed(2)} TL</strong>
+              </div>
+              ${o.note ? `<div style="font-size:12px; color:#a1a1aa; margin-top:4px;">Not: ${o.note}</div>` : ''} <ul class="order-items"> ${items.map(i => `<li>${i.name} × ${i.qty} (${Number(i.price || 0)} TL)</li>`).join('')}
+              </ul>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${isPending ? `<button class="btn-sm" style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
+              ${isPending ? `<button class="btn-sm" style="background:#9a3412;" onclick="rejectOrder(${o.id})">Reddet</button>` : ''}
+              <button class="btn-sm" style="background:#7a1f1f;" onclick="deleteOrder(${o.id})">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.approveOrder = async (orderId) => {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*`, { headers });
+      const rows = await res.json();
+      const order = rows?.[0];
+      if (!order || order.status !== 'pending') return;
+
+      const items = Array.isArray(order.items) ? order.items : [];
+      for (const item of items) {
+        const pRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${item.id}&select=*`, { headers });
+        const pRows = await pRes.json();
+        const prod = pRows?.[0];
+        if (!prod) continue;
+        const nextStock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
+        await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${prod.id}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ stock: nextStock })
+        });
+      }
+
+      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status: 'approved' })
+      });
+
+      alert('Sipariş onaylandı ve stok düşüldü.');
+      renderOrders();
+    };
+
+    window.rejectOrder = async (orderId) => {
+      if (!confirm('Bu sepeti reddedip ekrandan silmek istiyor musun? Stok değişmeyecek.')) return;
+      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'DELETE', headers });
+      renderOrders();
+    };
+
+    window.deleteOrder = async (orderId) => {
+      if (!confirm('Bu sepet kaydı kalıcı olarak silinsin mi?')) return;
+      await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'DELETE', headers });
+      renderOrders();
+    };
+
     async function showPanel() {
       loginBox.style.display = 'none';
       panelBox.style.display = 'block';
       await loadSettings();
+      await renderOrders();
       await renderProducts();
     }
 
@@ -123,46 +233,4 @@
     }
 
     document.getElementById('loginBtn').addEventListener('click', login);
-    document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-    document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(AUTH_KEY); location.reload(); });
-
-    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-      const whatsapp = document.getElementById('waInput').value.trim();
-      const newPass = document.getElementById('newPassInput').value.trim();
-      await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ whatsapp, updated_at: new Date().toISOString() })
-      });
-      if (newPass) localStorage.setItem(PASS_KEY, newPass);
-      document.getElementById('newPassInput').value = '';
-      alert('Ayarlar Supabase’e kaydedildi.');
-    });
-
-    window.delProd = async (id) => {
-      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
-      renderProducts();
-    };
-
-    document.getElementById('addProdBtn').addEventListener('click', async () => {
-      const name = document.getElementById('pName').value.trim();
-      if (!name) return alert('Ürün adı gir.');
-      await fetch(`${SUPABASE_URL}/rest/v1/products`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          name,
-          category: document.getElementById('pCat').value.trim(),
-          price: Number(document.getElementById('pPrice').value || 0),
-          stock: Number(document.getElementById('pStock').value || 0),
-          image: document.getElementById('pImg').value.trim() || '/logo.png'
-        })
-      });
-      ['pName','pCat','pPrice','pStock','pImg'].forEach(id => document.getElementById(id).value = '');
-      renderProducts();
-    });
-
-    if (sessionStorage.getItem(AUTH_KEY) === '1') showPanel();
-  </script>
-</body>
-</html>
+    document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter')
