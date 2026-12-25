@@ -40,7 +40,6 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
 
-  <!-- Navbar -->
   <header class="sticky top-0 z-40 glass-nav border-b border-edge">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <a href="#top" onclick="showHomeView(event)" class="flex items-center gap-3 min-w-0">
@@ -66,7 +65,6 @@
   </header>
 
   <main id="top" class="flex-1">
-    <!-- ANA SAYFA GÖRÜNÜMÜ -->
     <div id="homeView">
       <section class="border-b border-edge bg-gradient-to-b from-carbon via-obsidian to-obsidian">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 items-center">
@@ -101,7 +99,6 @@
         </div>
       </section>
 
-      <!-- En Altta Seçili 5 Rastgele Ürün -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div class="flex items-end justify-between gap-4 mb-6">
           <div>
@@ -119,7 +116,6 @@
       </section>
     </div>
 
-    <!-- VİTRİN SAYFASI (Sayfa başına max 20 ürün) -->
     <section id="storefrontView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
@@ -152,7 +148,6 @@
     </div>
   </footer>
 
-  <!-- Ürün Detay / 3D Modal -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-carbon border border-edge rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-6 py-4 border-b border-edge">
@@ -182,7 +177,6 @@
     </div>
   </div>
 
-  <!-- Sepet Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="closeCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
     <div class="fixed inset-y-0 right-0 max-w-md w-full bg-carbon border-l border-edge flex flex-col shadow-2xl z-10">
@@ -209,7 +203,7 @@
 
   <script>
     const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
-    const SUPABASE_KEY = 'BURAYA_PUBLISHABLE_KEY_YAZ';
+    const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
     const CART_KEY = 'rascustom_cart_v1';
     const PAGE_SIZE = 20;
 
