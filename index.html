@@ -25,34 +25,17 @@
             panel: '#18181b',
             edge: '#27272a',
             accent: '#f97316',
-            accentHover: '#ea580c',
           }
         }
       }
     };
   </script>
   <style>
-    body {
-      background-color: #09090b;
-      color: #f4f4f5;
-      font-family: 'Inter', sans-serif;
-    }
-    h1, h2, h3, .font-display {
-      font-family: 'Space Grotesk', sans-serif;
-    }
-    model-viewer {
-      width: 100%;
-      height: 100%;
-      background-color: #111114;
-      --poster-color: #111114;
-    }
-    .glass-nav {
-      background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(14px);
-    }
-    .logo-blend {
-      mix-blend-mode: lighten;
-    }
+    body { background:#09090b; color:#f4f4f5; font-family:'Inter',sans-serif; }
+    h1,h2,h3,.font-display { font-family:'Space Grotesk',sans-serif; }
+    model-viewer { width:100%; height:100%; background:#111114; --poster-color:#111114; }
+    .glass-nav { background:rgba(9,9,11,0.84); backdrop-filter:blur(14px); }
+    .logo-blend { mix-blend-mode:lighten; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
@@ -60,43 +43,33 @@
   <!-- Navbar -->
   <header class="sticky top-0 z-40 glass-nav border-b border-edge">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <a href="#top" onclick="handleNavStorefront(event)" class="flex items-center gap-3 group min-w-0">
-        <div class="h-10 flex items-center justify-center overflow-hidden">
-          <img
-            src="logo.png"
-            alt="RasCustom Logo"
-            class="h-10 w-auto object-contain logo-blend"
-            onerror="this.style.display='none'; document.getElementById('navFallbackLogo').classList.remove('hidden');"
-          />
-          <span id="navFallbackLogo" class="hidden font-display font-bold text-lg tracking-tight text-white">
-            RAS<span class="text-orange-500">CUSTOM</span>
-          </span>
-        </div>
-        <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30 whitespace-nowrap">
+      <a href="#top" onclick="showHomeView(event)" class="flex items-center gap-3 min-w-0">
+        <img src="logo.png" alt="RasCustom Logo" class="h-10 w-auto object-contain logo-blend" onerror="this.style.display='none'" />
+        <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30">
           1:64 Custom
         </span>
       </a>
 
       <nav class="flex items-center gap-2 sm:gap-3">
-        <a href="#vitrin" onclick="handleNavStorefront(event)" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-panel transition whitespace-nowrap">
+        <button onclick="showHomeView(event)" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-panel transition">
+          Ana Sayfa
+        </button>
+        <button onclick="showStorefrontView(event)" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-panel transition">
           🏪 Vitrin
-        </a>
-        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white transition shadow-lg shadow-orange-500/20 whitespace-nowrap">
+        </button>
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">
           <span>🛒 Sepet</span>
-          <span id="cartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-black/40 text-white">
-            0
-          </span>
+          <span id="cartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-black/40 text-white">0</span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main id="top" class="flex-1">
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-edge bg-gradient-to-b from-carbon via-obsidian to-obsidian">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
+    <!-- ANA SAYFA GÖRÜNÜMÜ -->
+    <div id="homeView">
+      <section class="border-b border-edge bg-gradient-to-b from-carbon via-obsidian to-obsidian">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-7 space-y-5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-panel border border-edge text-xs font-medium text-orange-400">
               <span class="w-2 h-2 rounded-full bg-orange-500"></span>
@@ -106,12 +79,12 @@
               1:64 Modellerini <span class="text-orange-500">RasCustom</span> Detaylarıyla Buluştur
             </h1>
             <p class="text-zinc-400 text-base sm:text-lg max-w-2xl leading-relaxed">
-              Özel jantlar, gövde kitleri ve custom parçaları 360° 3D önizleme veya fotoğraflarla incele; sepetini oluşturup tek tıkla WhatsApp üzerinden siparişini ilet.
+              Özel jantlar, gövde kitleri ve custom parçaları incele; sepetini oluşturup tek tıkla WhatsApp üzerinden siparişini ilet.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="#vitrin" onclick="handleNavStorefront(event)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">
-                <span>🏪 Ürünleri İncele</span>
-              </a>
+              <button onclick="showStorefrontView(event)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">
+                <span>Vitrine göz at ↗</span>
+              </button>
               <button onclick="openCart()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-panel hover:bg-zinc-800 text-zinc-200 border border-edge transition">
                 <span>🛒 Sepeti Aç</span>
               </button>
@@ -119,74 +92,67 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="rounded-2xl bg-carbon border border-edge p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-2xl">
-              <div class="w-full max-h-52 flex items-center justify-center overflow-hidden mb-4">
-                <img
-                  src="logo.png"
-                  alt="RasCustom"
-                  class="max-h-48 w-auto object-contain logo-blend"
-                  onerror="this.style.display='none'; document.getElementById('heroFallbackLogo').classList.remove('hidden');"
-                />
-                <div id="heroFallbackLogo" class="hidden font-display text-3xl font-bold text-white py-8">
-                  RAS<span class="text-orange-500">CUSTOM</span>
-                </div>
-              </div>
-              <p class="text-xs uppercase tracking-widest text-zinc-400 font-semibold">
-                1:64 Custom Wheels &amp; Parts
-              </p>
-              <p class="text-sm text-zinc-500 mt-1">
-                3D (.glb) Önizleme &amp; Hızlı WhatsApp Sipariş
-              </p>
+            <div class="rounded-2xl bg-carbon border border-edge p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+              <img src="logo.png" alt="RasCustom" class="max-h-48 w-auto object-contain logo-blend mb-4" onerror="this.style.display='none'" />
+              <p class="text-xs uppercase tracking-widest text-zinc-400 font-semibold">1:64 Custom Wheels &amp; Parts</p>
+              <p class="text-sm text-zinc-500 mt-1">3D (.glb) Önizleme &amp; Hızlı WhatsApp Sipariş</p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Vitrin Section -->
-    <section id="vitrin" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <!-- En Altta Seçili 5 Rastgele Ürün -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-sm text-zinc-400 max-w-2xl">
+              Katalogdan rastgele seçilmiş 5 özel parça. Tüm ürünleri kategori ve sayfalama ile görmek için vitrine geç.
+            </p>
+          </div>
+          <button onclick="showStorefrontView(event)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-orange-400 transition whitespace-nowrap">
+            <span>Vitrine göz at</span>
+            <span>↗</span>
+          </button>
+        </div>
+
+        <div id="featuredFiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- VİTRİN SAYFASI (Sayfa başına max 20 ürün) -->
+    <section id="storefrontView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
+          <button onclick="showHomeView(event)" class="text-xs text-orange-400 hover:underline mb-1 inline-block">← Ana Sayfaya Dön</button>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">🏪 Ürün Vitrini</h2>
-          <p class="text-sm text-zinc-400 mt-1">Kategorilere göz at ve beğendiğin parçaları sepete ekle.</p>
+          <p id="storefrontCountText" class="text-sm text-zinc-400 mt-1">Sayfa başına en fazla 20 ürün gösterilir.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3">
           <input
             id="searchInput"
             type="text"
-            oninput="renderStorefront()"
+            oninput="currentPage = 1; renderStorefront();"
             placeholder="Ürün ara..."
-            class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-panel border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-panel border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
           />
         </div>
       </div>
 
-      <!-- Category Tabs -->
-      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8 border-b border-edge"></div>
-
-      <!-- Products Grid -->
-      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 border-b border-edge"></div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      <div id="paginationBar" class="flex items-center justify-center gap-2 mt-10 flex-wrap"></div>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-edge bg-carbon py-8 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500">
-      <div class="flex items-center gap-2.5">
-        <img
-          src="logo.png"
-          alt="RasCustom"
-          class="h-7 w-auto object-contain logo-blend"
-          onerror="this.style.display='none'"
-        />
-        <span>© <span id="yearSpan">2026</span> RasCustom — Tüm hakları saklıdır.</span>
-      </div>
-      <span>1:64 Hot Wheels Custom Parçaları</span>
+      <span>© <span id="yearSpan">2026</span> RasCustom — Tüm hakları saklıdır.</span>
+      <button onclick="showStorefrontView(event)" class="text-zinc-300 hover:text-orange-400 transition">Vitrine göz at ↗</button>
     </div>
   </footer>
 
-  <!-- Product 3D / Detail Modal -->
+  <!-- Ürün Detay / 3D Modal -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-carbon border border-edge rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-6 py-4 border-b border-edge">
@@ -208,7 +174,7 @@
               <span id="modalPrice" class="font-display text-2xl font-bold text-orange-400"></span>
             </div>
           </div>
-          <button id="modalAddToCartBtn" class="w-full py-3 rounded-xl font-semibold text-sm bg-orange-500 hover:bg-orange-600 text-white transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <button id="modalAddToCartBtn" class="w-full py-3 rounded-xl font-semibold text-sm bg-orange-500 hover:bg-orange-600 text-white transition disabled:opacity-40">
             🛒 Sepete Ekle
           </button>
         </div>
@@ -216,7 +182,7 @@
     </div>
   </div>
 
-  <!-- Slide-over Cart Drawer -->
+  <!-- Sepet Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="closeCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
     <div class="fixed inset-y-0 right-0 max-w-md w-full bg-carbon border-l border-edge flex flex-col shadow-2xl z-10">
@@ -224,52 +190,28 @@
         <h3 class="font-display text-lg font-bold text-white">🛒 Sepetim</h3>
         <button onclick="closeCart()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
       </div>
-
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
-
-      <div class="p-6 border-t border-edge bg-panel/60 space-y-4">
-        <div>
-          <label for="customerNameInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Ad Soyad / Kullanıcı Adı (İsteğe bağlı)</label>
-          <input
-            id="customerNameInput"
-            type="text"
-            placeholder="Örn: Mert Yılmaz"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
-          />
-        </div>
-        <div>
-          <label for="orderNoteInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Sipariş Notu (İsteğe bağlı)</label>
-          <input
-            id="orderNoteInput"
-            type="text"
-            placeholder="Renk, jant ölçüsü veya teslimat notu..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
-          />
-        </div>
-
+      <div class="p-6 border-t border-edge bg-panel/60 space-y-3">
+        <input id="customerNameInput" type="text" placeholder="Ad Soyad (İsteğe bağlı)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white" />
+        <input id="orderNoteInput" type="text" placeholder="Sipariş notu (İsteğe bağlı)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white" />
         <div class="flex items-center justify-between pt-1">
           <span class="text-sm text-zinc-400">Ara Toplam</span>
           <span id="cartTotalText" class="font-display text-xl font-bold text-white">₺0,00</span>
         </div>
-
-        <button
-          id="whatsappOrderBtn"
-          onclick="submitWhatsAppOrder()"
-          class="w-full py-3.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <span>WhatsApp ile Sipariş Gönder</span>
+        <button id="whatsappOrderBtn" onclick="submitWhatsAppOrder()" class="w-full py-3.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition disabled:opacity-40">
+          WhatsApp ile Sipariş Gönder
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
+    const SUPABASE_KEY = 'BURAYA_PUBLISHABLE_KEY_YAZ';
     const CART_KEY = 'rascustom_cart_v1';
+    const PAGE_SIZE = 20;
 
     const sbHeaders = {
       apikey: SUPABASE_KEY,
@@ -281,25 +223,18 @@
       categories: ['Tümü'],
       activeCategory: 'Tümü',
       products: [],
+      randomFive: [],
       cart: [],
       whatsappNumber: ''
     };
+    let currentPage = 1;
 
     function formatTRY(amount) {
-      const num = Number(amount) || 0;
-      return new Intl.NumberFormat('tr-TR', {
-        style: 'currency',
-        currency: 'TRY',
-        minimumFractionDigits: 2
-      }).format(num);
+      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(Number(amount) || 0);
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     function cleanPhone(raw) {
@@ -309,296 +244,248 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-red-600 text-white border-red-500',
-        info: 'bg-panel text-zinc-100 border-edge'
-      };
-      el.className = `px-4 py-3 rounded-xl border text-sm font-medium shadow-xl transition-all ${colors[type] || colors.info}`;
+      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-panel text-zinc-100 border border-edge';
+      el.className = `px-4 py-3 rounded-xl text-sm font-medium shadow-xl ${cls}`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 250);
-      }, 2800);
+      setTimeout(() => el.remove(), 2600);
     }
 
-    function loadCart() {
-      try {
-        const raw = localStorage.getItem(CART_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.cart = Array.isArray(parsed) ? parsed : [];
-        }
-      } catch (e) {
-        state.cart = [];
+    function showHomeView(e) {
+      if (e) e.preventDefault();
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('storefrontView').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showStorefrontView(e) {
+      if (e) e.preventDefault();
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('storefrontView').classList.remove('hidden');
+      renderCategoryTabs();
+      renderStorefront();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pickRandomFive(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
+      return copy.slice(0, 5);
     }
 
-    function saveCart() {
-      try {
-        localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function handleNavStorefront(e) {
-      e.preventDefault();
-      const target = document.getElementById('vitrin') || document.getElementById('top');
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function rebuildCategories() {
-      const cats = [...new Set(
-        state.products.map(p => (p.category || '').trim()).filter(Boolean)
-      )].sort();
-      state.categories = ['Tümü', ...cats];
-      if (!state.categories.includes(state.activeCategory)) {
-        state.activeCategory = 'Tümü';
-      }
-    }
-
-    function renderCategoryTabs() {
-      const container = document.getElementById('categoryTabs');
-      container.innerHTML = '';
-      state.categories.forEach(cat => {
-        const active = state.activeCategory === cat;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = cat;
-        btn.className = active
-          ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-orange-500 text-white whitespace-nowrap transition'
-          : 'px-4 py-2 rounded-xl text-sm font-medium bg-panel hover:bg-zinc-800 text-zinc-300 border border-edge whitespace-nowrap transition';
-        btn.onclick = () => {
-          state.activeCategory = cat;
-          renderCategoryTabs();
-          renderStorefront();
-        };
-        container.appendChild(btn);
-      });
-    }
-
-    function renderStorefront() {
-      const grid = document.getElementById('productsGrid');
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-
-      const filtered = state.products.filter(p => {
-        const catMatch = state.activeCategory === 'Tümü' || (p.category || '').trim() === state.activeCategory;
-        const searchMatch = !q ||
-          String(p.name || '').toLowerCase().includes(q) ||
-          String(p.category || '').toLowerCase().includes(q) ||
-          String(p.description || '').toLowerCase().includes(q);
-        return catMatch && searchMatch;
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-14 px-4 rounded-2xl bg-carbon border border-edge text-zinc-400">
-            Henüz ürün bulunamadı. Admin panelinden (<a href="/admin53pazar/" class="text-orange-400 underline">/admin53pazar</a>) ürün ekleyebilirsin.
-          </div>
-        `;
+    function renderFeaturedFive() {
+      const grid = document.getElementById('featuredFiveGrid');
+      if (!state.randomFive.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 rounded-2xl bg-carbon border border-edge text-zinc-400">Henüz ürün eklenmedi.</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = state.randomFive.map((p, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
         const stock = Number(p.stock ?? 0);
-        const inStock = stock > 0;
-        const img = escapeHtml(p.image || 'logo.png');
-        const name = escapeHtml(p.name || 'Ürün');
-        const category = escapeHtml(p.category || 'Custom');
-        const hasGlb = Boolean(p.glb_url);
-
         return `
-          <article class="bg-carbon border border-edge rounded-2xl overflow-hidden flex flex-col hover:border-zinc-600 transition">
-            <button type="button" onclick="openProductModal(${p.id})" class="relative aspect-square bg-panel overflow-hidden group text-left">
-              <img src="${img}" alt="${name}" onerror="this.src='logo.png'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              ${hasGlb ? '<span class="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/75 text-orange-400 border border-orange-500/40">3D GLB</span>' : ''}
+          <article class="group flex flex-col">
+            <button type="button" onclick="openProductModal(${p.id})" class="relative aspect-square rounded-2xl bg-zinc-900 border border-edge overflow-hidden mb-3 text-left">
+              <span class="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/75 text-zinc-200">${num}</span>
+              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             </button>
-            <div class="p-4 flex flex-col flex-1 gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-orange-400">${category}</span>
-              <h3 class="font-display text-base font-bold text-white line-clamp-1">${name}</h3>
-              <div class="mt-auto pt-2 flex items-center justify-between">
-                <span class="font-display text-lg font-bold text-white">${formatTRY(p.price)}</span>
-                <span class="text-xs ${inStock ? 'text-emerald-400' : 'text-red-400'}">${inStock ? `Stok: ${stock}` : 'Tükendi'}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 pt-2">
-                <button type="button" onclick="openProductModal(${p.id})" class="py-2 rounded-xl text-xs font-semibold bg-panel hover:bg-zinc-800 text-zinc-200 border border-edge transition">
-                  İncele
-                </button>
-                <button
-                  type="button"
-                  ${inStock ? '' : 'disabled'}
-                  onclick="addToCart(${p.id})"
-                  class="py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Sepete Ekle
-                </button>
-              </div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${escapeHtml(p.category || 'CUSTOM SERİSİ')}</span>
+            <div class="flex items-center justify-between gap-2 mt-0.5">
+              <h3 class="font-display text-sm font-bold text-white truncate">${escapeHtml(p.name)}</h3>
+              <button type="button" ${stock > 0 ? '' : 'disabled'} onclick="addToCart(${p.id})" class="text-xs font-semibold text-zinc-300 hover:text-orange-400 disabled:opacity-40 whitespace-nowrap">
+                + Sepet
+              </button>
             </div>
+            <span class="text-sm font-bold text-white mt-0.5">${formatTRY(p.price)}</span>
           </article>
         `;
       }).join('');
     }
 
+    function rebuildCategories() {
+      const cats = [...new Set(state.products.map(p => (p.category || '').trim()).filter(Boolean))].sort();
+      state.categories = ['Tümü', ...cats];
+      if (!state.categories.includes(state.activeCategory)) state.activeCategory = 'Tümü';
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = state.categories.map(cat => {
+        const active = state.activeCategory === cat;
+        return `<button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${active ? 'bg-orange-500 text-white' : 'bg-panel text-zinc-300 border border-edge hover:bg-zinc-800'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      currentPage = 1;
+      renderCategoryTabs();
+      renderStorefront();
+    }
+
+    function renderStorefront() {
+      const grid = document.getElementById('productsGrid');
+      const pag = document.getElementById('paginationBar');
+      const countText = document.getElementById('storefrontCountText');
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = state.products.filter(p => {
+        const catOk = state.activeCategory === 'Tümü' || (p.category || '').trim() === state.activeCategory;
+        const qOk = !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      countText.textContent = `${filtered.length} ürün · Sayfa ${currentPage} / ${totalPages} (max ${PAGE_SIZE}/sayfa)`;
+
+      if (!pageItems.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-14 rounded-2xl bg-carbon border border-edge text-zinc-400">Bu filtrede ürün bulunamadı.</div>';
+        pag.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = pageItems.map((p, idx) => {
+        const num = String(start + idx + 1).padStart(2, '0');
+        const stock = Number(p.stock ?? 0);
+        return `
+          <article class="bg-carbon border border-edge rounded-2xl overflow-hidden flex flex-col">
+            <button type="button" onclick="openProductModal(${p.id})" class="relative aspect-square bg-panel overflow-hidden group text-left">
+              <span class="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/75 text-zinc-200">${num}</span>
+              <img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            </button>
+            <div class="p-4 flex flex-col flex-1 gap-1.5">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-orange-400">${escapeHtml(p.category || 'CUSTOM')}</span>
+              <h3 class="font-display text-base font-bold text-white truncate">${escapeHtml(p.name)}</h3>
+              <div class="mt-auto pt-2 flex items-center justify-between">
+                <span class="font-display text-lg font-bold text-white">${formatTRY(p.price)}</span>
+                <span class="text-xs ${stock > 0 ? 'text-emerald-400' : 'text-red-400'}">${stock > 0 ? `Stok: ${stock}` : 'Tükendi'}</span>
+              </div>
+              <button type="button" ${stock > 0 ? '' : 'disabled'} onclick="addToCart(${p.id})" class="mt-2 w-full py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition disabled:opacity-40">
+                + Sepete Ekle
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (totalPages <= 1) {
+        pag.innerHTML = '';
+        return;
+      }
+
+      let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-2 rounded-lg bg-panel border border-edge text-sm disabled:opacity-40">Önceki</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button onclick="goPage(${i})" class="px-3.5 py-2 rounded-lg text-sm font-semibold ${i === currentPage ? 'bg-orange-500 text-white' : 'bg-panel border border-edge text-zinc-300'}">${i}</button>`;
+      }
+      html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-2 rounded-lg bg-panel border border-edge text-sm disabled:opacity-40">Sonraki</button>`;
+      pag.innerHTML = html;
+    }
+
+    function goPage(p) {
+      currentPage = Math.max(1, p);
+      renderStorefront();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function openProductModal(id) {
       const p = state.products.find(item => String(item.id) === String(id));
       if (!p) return;
-
       document.getElementById('modalTitle').textContent = p.name || 'Ürün Detayı';
       document.getElementById('modalCategory').textContent = p.category || 'Custom';
       document.getElementById('modalDescription').textContent = p.description || '1:64 ölçek özel üretim parça.';
       document.getElementById('modalPrice').textContent = formatTRY(p.price);
-
       const stock = Number(p.stock ?? 0);
       const stockEl = document.getElementById('modalStock');
       stockEl.textContent = stock > 0 ? `${stock} adet stokta` : 'Stokta yok';
       stockEl.className = `text-sm font-semibold ${stock > 0 ? 'text-emerald-400' : 'text-red-400'}`;
-
       const media = document.getElementById('modalMediaContainer');
-      if (p.glb_url) {
-        media.innerHTML = `<model-viewer src="${escapeHtml(p.glb_url)}" poster="${escapeHtml(p.image || 'logo.png')}" camera-controls auto-rotate shadow-intensity="1"></model-viewer>`;
-      } else {
-        media.innerHTML = `<img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />`;
-      }
-
-      const addBtn = document.getElementById('modalAddToCartBtn');
-      addBtn.disabled = stock <= 0;
-      addBtn.onclick = () => {
-        addToCart(p.id);
-        closeProductModal();
-      };
-
+      media.innerHTML = p.glb_url
+        ? `<model-viewer src="${escapeHtml(p.glb_url)}" poster="${escapeHtml(p.image || 'logo.png')}" camera-controls auto-rotate></model-viewer>`
+        : `<img src="${escapeHtml(p.image || 'logo.png')}" alt="${escapeHtml(p.name)}" onerror="this.src='logo.png'" class="w-full h-full object-cover" />`;
+      const btn = document.getElementById('modalAddToCartBtn');
+      btn.disabled = stock <= 0;
+      btn.onclick = () => { addToCart(p.id); closeProductModal(); };
       const modal = document.getElementById('productModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
     function closeProductModal() {
       const modal = document.getElementById('productModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
+    function loadCart() {
+      try { state.cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { state.cart = []; }
+    }
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
+    }
+    function updateCartBadge() {
+      document.getElementById('cartBadge').textContent = String(state.cart.reduce((s, i) => s + (Number(i.qty) || 0), 0));
+    }
     function addToCart(id) {
       const p = state.products.find(item => String(item.id) === String(id));
-      if (!p) return;
-      const stock = Number(p.stock ?? 0);
-      if (stock <= 0) {
-        showToast('Bu ürün stokta yok.', 'error');
-        return;
-      }
-
-      const existing = state.cart.find(item => String(item.id) === String(p.id));
-      if (existing) {
-        if (existing.qty >= stock) {
-          showToast('Stok sınırına ulaşıldı.', 'error');
-          return;
-        }
-        existing.qty += 1;
-      } else {
-        state.cart.push({
-          id: p.id,
-          name: p.name,
-          price: Number(p.price || 0),
-          image: p.image || 'logo.png',
-          qty: 1
-        });
-      }
-
-      saveCart();
-      updateCartBadge();
-      renderCart();
+      if (!p || Number(p.stock ?? 0) <= 0) return showToast('Ürün stokta yok.', 'error');
+      const existing = state.cart.find(i => String(i.id) === String(p.id));
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), image: p.image || 'logo.png', qty: 1 });
+      saveCart(); updateCartBadge(); renderCart();
       showToast(`${p.name} sepete eklendi.`, 'success');
     }
-
-    function updateCartBadge() {
-      const totalQty = state.cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-      document.getElementById('cartBadge').textContent = String(totalQty);
-    }
-
-    function openCart() {
-      renderCart();
-      document.getElementById('cartDrawer').classList.remove('hidden');
-    }
-
-    function closeCart() {
-      document.getElementById('cartDrawer').classList.add('hidden');
-    }
-
     function changeCartQty(id, delta) {
-      const idx = state.cart.findIndex(item => String(item.id) === String(id));
+      const idx = state.cart.findIndex(i => String(i.id) === String(id));
       if (idx === -1) return;
-      const p = state.products.find(item => String(item.id) === String(id));
-      const maxStock = Number(p?.stock ?? 999);
-      const nextQty = state.cart[idx].qty + delta;
-      if (nextQty <= 0) {
-        state.cart.splice(idx, 1);
-      } else if (nextQty > maxStock) {
-        showToast('Stok sınırına ulaşıldı.', 'error');
-        return;
-      } else {
-        state.cart[idx].qty = nextQty;
-      }
-      saveCart();
-      updateCartBadge();
-      renderCart();
+      const next = state.cart[idx].qty + delta;
+      if (next <= 0) state.cart.splice(idx, 1);
+      else state.cart[idx].qty = next;
+      saveCart(); updateCartBadge(); renderCart();
     }
-
+    function openCart() { renderCart(); document.getElementById('cartDrawer').classList.remove('hidden'); }
+    function closeCart() { document.getElementById('cartDrawer').classList.add('hidden'); }
     function renderCart() {
-      const container = document.getElementById('cartItemsContainer');
+      const box = document.getElementById('cartItemsContainer');
       const totalEl = document.getElementById('cartTotalText');
-      const orderBtn = document.getElementById('whatsappOrderBtn');
-
+      const btn = document.getElementById('whatsappOrderBtn');
       if (!state.cart.length) {
-        container.innerHTML = '<p class="text-sm text-zinc-400 text-center py-10">Sepetiniz şu an boş.</p>';
+        box.innerHTML = '<p class="text-sm text-zinc-400 text-center py-10">Sepetiniz boş.</p>';
         totalEl.textContent = formatTRY(0);
-        orderBtn.disabled = true;
+        btn.disabled = true;
         return;
       }
-
-      const total = state.cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
-      totalEl.textContent = formatTRY(total);
-      orderBtn.disabled = false;
-
-      container.innerHTML = state.cart.map(item => `
+      totalEl.textContent = formatTRY(state.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0));
+      btn.disabled = false;
+      box.innerHTML = state.cart.map(i => `
         <div class="flex items-center gap-3 bg-panel border border-edge rounded-xl p-3">
-          <img src="${escapeHtml(item.image || 'logo.png')}" alt="${escapeHtml(item.name)}" onerror="this.src='logo.png'" class="w-14 h-14 rounded-lg object-cover bg-obsidian" />
+          <img src="${escapeHtml(i.image || 'logo.png')}" onerror="this.src='logo.png'" class="w-14 h-14 rounded-lg object-cover" />
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
-            <div class="text-xs text-orange-400">${formatTRY(item.price)}</div>
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(i.name)}</div>
+            <div class="text-xs text-orange-400">${formatTRY(i.price)}</div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-obsidian border border-edge text-white text-sm">-</button>
-            <span class="w-6 text-center text-sm font-semibold">${item.qty}</span>
-            <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-obsidian border border-edge text-white text-sm">+</button>
+            <button onclick="changeCartQty('${i.id}', -1)" class="w-7 h-7 rounded-lg bg-obsidian border border-edge text-white">-</button>
+            <span class="w-6 text-center text-sm">${i.qty}</span>
+            <button onclick="changeCartQty('${i.id}', 1)" class="w-7 h-7 rounded-lg bg-obsidian border border-edge text-white">+</button>
           </div>
         </div>
       `).join('');
     }
-
     function submitWhatsAppOrder() {
-      if (!state.cart.length) return;
       const phone = cleanPhone(state.whatsappNumber);
-      if (!phone) {
-        showToast('WhatsApp sipariş numarası henüz ayarlanmadı.', 'error');
-        return;
-      }
-
+      if (!phone) return showToast('WhatsApp numarası ayarlanmadı.', 'error');
       const customer = document.getElementById('customerNameInput').value.trim();
       const note = document.getElementById('orderNoteInput').value.trim();
-      const lines = state.cart.map(item => `• ${item.name} x${item.qty} (${formatTRY(item.price * item.qty)})`);
-      const total = state.cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
-
-      const text = [
-        'Merhaba RasCustom, sipariş vermek istiyorum:',
-        ...lines,
-        `Toplam: ${formatTRY(total)}`,
-        customer ? `Ad Soyad: ${customer}` : '',
-        note ? `Not: ${note}` : ''
-      ].filter(Boolean).join('\n');
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      const lines = state.cart.map(i => `• ${i.name} x${i.qty} (${formatTRY(i.price * i.qty)})`);
+      const total = state.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0);
+      const msg = ['Merhaba RasCustom, sipariş vermek istiyorum:', ...lines, `Toplam: ${formatTRY(total)}`, customer ? `Ad Soyad: ${customer}` : '', note ? `Not: ${note}` : ''].filter(Boolean).join('\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
     async function loadFromSupabase() {
@@ -607,21 +494,18 @@
           fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, { headers: sbHeaders }),
           fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers: sbHeaders })
         ]);
-
-        if (prodRes.ok) {
-          const rows = await prodRes.json();
-          state.products = Array.isArray(rows) ? rows : [];
-        }
+        if (prodRes.ok) state.products = await prodRes.json() || [];
         if (setRes.ok) {
-          const setRows = await setRes.json();
-          state.whatsappNumber = setRows?.[0]?.whatsapp || '';
+          const rows = await setRes.json();
+          state.whatsappNumber = rows?.[0]?.whatsapp || '';
         }
       } catch (err) {
-        console.error('Supabase sync error:', err);
+        console.error(err);
         showToast('Veritabanı bağlantısı kurulamadı.', 'error');
       }
-
+      state.randomFive = pickRandomFive(state.products);
       rebuildCategories();
+      renderFeaturedFive();
       renderCategoryTabs();
       renderStorefront();
     }
@@ -629,7 +513,6 @@
     document.getElementById('yearSpan').textContent = String(new Date().getFullYear());
     loadCart();
     updateCartBadge();
-    renderCategoryTabs();
     loadFromSupabase();
   </script>
 </body>
