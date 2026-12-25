@@ -710,6 +710,7 @@
       btn.disabled = true;
 
       let orderId = '';
+      let savedToDb = false;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
           method: 'POST',
@@ -726,8 +727,13 @@
         if (res.ok) {
           const rows = await res.json();
           orderId = rows?.[0]?.id ? `#${rows[0].id}` : '';
+          savedToDb = true;
+        } else {
+          showToast('Sipariş kaydı başarısız (Supabase yetki/tablo kontrolü).', 'error');
         }
-      } catch {}
+      } catch {
+        showToast('Sipariş gönderilirken bağlantı hatası oluştu.', 'error');
+      }
 
       const phone = cleanPhone(state.whatsappNumber);
       const lines = [
@@ -739,14 +745,16 @@
       ];
       if (note) lines.push(`Not: ${note}`);
 
-      state.cart = [];
-      saveCart();
-      renderCartDrawer();
+      if (savedToDb) {
+        state.cart = [];
+        saveCart();
+        renderCartDrawer();
+      }
       btn.disabled = false;
 
       if (phone) {
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
-      } else {
+      } else if (savedToDb) {
         showToast('Sipariş kaydedildi; WhatsApp numarası ayarlanmamış.', 'info');
       }
     }
