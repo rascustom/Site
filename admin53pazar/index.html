@@ -6,8 +6,7 @@
   <title>RasCustom Admin</title>
   <style>
     body { margin:0; background:#0d0d0d; color:#f5f5f5; font-family:system-ui,-apple-system,sans-serif; }
-    .box { width:min(92vw,380px); margin:14vh auto; background:#171717; border:1px solid #2c2c2c; border-radius:14px; padding:24px; box-sizing:border-box; }
-    .panel { display:none; width:min(95vw,1040px); margin:24px auto; }
+    .panel { width:min(95vw,1040px); margin:24px auto; }
     input { width:100%; padding:11px; border-radius:10px; border:1px solid #383838; background:#0d0d0d; color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:10px; }
     button { padding:10px 14px; border:0; border-radius:10px; background:#ff6a00; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
     .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
@@ -20,24 +19,15 @@
     .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
     .b-pending { background:#3a2b0d; color:#fbbf24; }
     .b-approved { background:#0f3320; color:#34d399; }
-    .err { color:#ff6b6b; font-size:13px; min-height:18px; margin-top:8px; }
   </style>
 </head>
 <body>
-  <div class="box" id="loginBox">
-    <h1 style="margin:0 0 8px;font-size:20px;">RasCustom Admin</h1>
-    <p style="margin:0 0 14px;color:#b3b3b3;font-size:13px;">Yönetici şifresini gir.</p>
-    <input type="password" id="passInput" placeholder="Şifre" autocomplete="current-password" />
-    <button style="width:100%;" onclick="doLogin()">Giriş Yap</button>
-    <div class="err" id="errMsg"></div>
-  </div>
-
   <div class="panel" id="panelBox">
     <div class="top">
       <h1 style="margin:0;">RasCustom Yönetim Paneli</h1>
       <div style="display:flex;gap:8px;">
         <a href="/" style="color:#fff;background:#2b2b2b;padding:9px 14px;border-radius:10px;text-decoration:none;font-size:13px;">Vitrine Dön</a>
-        <button style="background:#3a1d1d;" onclick="doLogout()">Çıkış</button>
+        <button style="background:#27272a;" onclick="loadOrders()">Yenile</button>
       </div>
     </div>
 
@@ -62,10 +52,7 @@
     </div>
 
     <div id="tab-settings" class="card" style="display:none;">
-      <div class="row">
-        <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
-        <input id="newPassInput" placeholder="Yeni şifre (opsiyonel, bu cihaz)" />
-      </div>
+      <input id="waInput" placeholder="WhatsApp (örn: 905...)" />
       <button onclick="saveSettings()">Kaydet</button>
     </div>
   </div>
@@ -73,36 +60,12 @@
   <script>
     const SUPABASE_URL = 'https://rxlzgvjarkfsbobdbkjs.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_IY3-5Lr1-DueHS-AgGhQNA_TJkFhTG3';
-    const PASS_KEY = 'rascustom_admin_pass';
-    const AUTH_KEY = 'rascustom_admin_auth';
-    const DEFAULT_PASS = 'alperen';
-
     const headers = {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${SUPABASE_KEY}`,
       'Content-Type': 'application/json',
       Prefer: 'return=representation'
     };
-
-    function getActivePass() {
-      return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
-    }
-
-    function doLogin() {
-      const val = document.getElementById('passInput').value;
-      if (val === getActivePass()) {
-        sessionStorage.setItem(AUTH_KEY, '1');
-        document.getElementById('errMsg').textContent = '';
-        openPanel();
-      } else {
-        document.getElementById('errMsg').textContent = 'Şifre hatalı.';
-      }
-    }
-
-    function doLogout() {
-      sessionStorage.removeItem(AUTH_KEY);
-      location.reload();
-    }
 
     function switchTab(tab) {
       ['orders', 'products', 'settings'].forEach(t => {
@@ -112,13 +75,6 @@
       if (tab === 'orders') loadOrders();
       if (tab === 'products') loadProducts();
       if (tab === 'settings') loadSettings();
-    }
-
-    async function openPanel() {
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('panelBox').style.display = 'block';
-      await loadSettings();
-      await loadOrders();
     }
 
     async function loadOrders() {
@@ -144,7 +100,7 @@
                 <strong>#${o.id}</strong>
                 <span class="badge ${pending ? 'b-pending' : 'b-approved'}">${pending ? 'Bekliyor' : 'Onaylandı'}</span>
                 · ${o.customer_name || 'İsimsiz'} · <strong>${Number(o.total || 0).toFixed(2)} TL</strong>
-                <div style="font-size:13px;color:#d4d4d8;margin-top:4px;">${items.map(i => `${i.name} ×${i.qty}`).join(', ')}</div>
+                <div style="font-size:13px;color:#d4d4d8;margin-top:4px;">${items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>
               </div>
               <div style="display:flex;gap:6px;">
                 ${pending ? `<button style="background:#15803d;" onclick="approveOrder(${o.id})">Onayla</button>` : ''}
@@ -206,4 +162,33 @@
           category: document.getElementById('pCat').value.trim(),
           price: Number(document.getElementById('pPrice').value || 0),
           stock: Number(document.getElementById('pStock').value || 0),
-          image: document.getElementById('pImg').value.trim() ||
+          image: document.getElementById('pImg').value.trim() || '/logo.png'
+        })
+      });
+      loadProducts();
+    }
+
+    async function delProd(id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers });
+      loadProducts();
+    }
+
+    async function loadSettings() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default&select=*`, { headers });
+      const rows = await res.json();
+      if (rows?.[0]) document.getElementById('waInput').value = rows[0].whatsapp || '';
+    }
+
+    async function saveSettings() {
+      await fetch(`${SUPABASE_URL}/rest/v1/settings?id=eq.default`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ whatsapp: document.getElementById('waInput').value.trim() })
+      });
+      alert('Kaydedildi.');
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
