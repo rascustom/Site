@@ -71,4 +71,233 @@
     .product-card { transition: transform 0.35s var(--ease-out), border-color 0.3s var(--ease-out); }
     .product-card:hover { border-color: rgba(249, 115, 22, 0.45); }
     .product-media img { transition: transform 0.55s var(--ease-out); }
-    .group:hover .product-media img { transform:
+    .group:hover .product-media img { transform: scale(1.045); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-in { animation: toastIn 0.26s var(--ease-out) both; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/25 selection:text-orange-200 antialiased">
+
+  <header class="sticky top-0 z-40 glass-nav border-b border-edge/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#top" onclick="showHomeView(event)" class="flex items-center min-w-0 group">
+          <img src="logo.png" alt="RasCustom Logo" class="h-9 w-auto object-contain logo-blend transition-opacity duration-200 group-hover:opacity-90" onerror="this.style.display='none'" />
+        </a>
+        <span class="h-5 w-px bg-edge"></span>
+        <a
+          href="https://instagram.com/rascustomm"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="RasCustom Instagram"
+          title="Instagram (@rascustomm)"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-zinc-400 hover:text-orange-400 hover:bg-white/[0.05] transition-colors"
+        >
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" class="fill-current stroke-none"></circle>
+          </svg>
+        </a>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="showHomeView(event)" class="px-3 py-2 rounded-lg text-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors">
+          Ana Sayfa
+        </button>
+        <button type="button" onclick="showStorefrontView(event)" class="px-3 py-2 rounded-lg text-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors">
+          Vitrin
+        </button>
+        <button type="button" onclick="openCart()" class="ml-1 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full text-sm font-medium bg-white text-zinc-950 hover:bg-orange-500 hover:text-zinc-950 transition-colors duration-200">
+          <span>Sepet</span>
+          <span id="cartBadge" class="num inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold bg-zinc-950/10">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <div id="homeView" class="view-enter">
+      <section class="relative border-b border-edge hero-glow overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+              <span>Diecast &amp; Custom Parçalar</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-6xl font-bold text-white leading-[1.03]">
+              1:64 araçlar için <span class="text-orange-500">hassas</span> parçalar.
+            </h1>
+            <p class="text-zinc-400 text-base sm:text-lg max-w-xl leading-relaxed">
+              Ölçekli jantlar, gövde kitleri ve custom detaylar. Seçimini yap, siparişini tek akışta WhatsApp'a ilet.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button type="button" onclick="showStorefrontView(event)" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-orange-500 hover:bg-orange-400 text-zinc-950 transition-all duration-200 active:scale-[0.98]">
+                <span>Kataloğu aç</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <button type="button" onclick="openCart()" class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium text-zinc-300 hover:text-white border border-edge hover:border-zinc-600 transition-colors">
+                <span>Sepete git</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="relative rounded-3xl bg-carbon/90 border border-edge p-8 sm:p-10 flex flex-col items-center justify-center text-center">
+              <div class="w-full aspect-[4/3] flex items-center justify-center mb-5">
+                <img src="logo.png" alt="RasCustom" class="max-h-44 w-auto object-contain logo-blend" onerror="this.style.display='none'" />
+              </div>
+              <div class="w-full pt-5 border-t border-edge/80 flex items-center justify-between text-xs text-zinc-400">
+                <span class="uppercase tracking-[0.16em]">1:64 Scale</span>
+                <span class="text-zinc-500">WhatsApp Sipariş</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div class="space-y-1">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-zinc-500">Seçki</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white">Öne çıkan 5 parça</h2>
+          </div>
+          <button type="button" onclick="showStorefrontView(event)" class="text-sm text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <span>Tüm kataloğu gör</span>
+            <span>↗</span>
+          </button>
+        </div>
+        <div id="featuredFiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5"></div>
+      </section>
+    </div>
+
+    <section id="storefrontView" class="hidden view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
+        <div class="space-y-1.5">
+          <button type="button" onclick="showHomeView(event)" class="text-xs text-zinc-400 hover:text-orange-400 transition-colors inline-flex items-center gap-1">
+            <span>← Ana sayfa</span>
+          </button>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Vitrin</h2>
+          <p id="storefrontCountText" class="num text-xs text-zinc-500">Katalog yükleniyor…</p>
+        </div>
+
+        <div class="w-full md:w-72">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="currentPage = 1; renderStorefront();"
+            placeholder="Parça veya kategori ara…"
+            class="w-full px-4 py-2.5 rounded-full bg-carbon border border-edge text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-4 mb-4 border-b border-edge/80"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-8 text-xs">
+        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-300 cursor-pointer hover:border-zinc-600 transition-colors">
+          <input id="onlyInStockToggle" type="checkbox" onchange="currentPage = 1; renderStorefront();" class="accent-orange-500 rounded" />
+          <span>Sadece stokta</span>
+        </label>
+
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-500">Sırala:</span>
+          <select
+            id="sortSelect"
+            onchange="currentPage = 1; renderStorefront();"
+            class="px-3.5 py-2 rounded-full bg-carbon border border-edge text-zinc-200 focus:outline-none focus:border-orange-500/70 transition-colors"
+          >
+            <option value="default">Varsayılan</option>
+            <option value="price_asc">Fiyat: Düşük → Yüksek</option>
+            <option value="price_desc">Fiyat: Yüksek → Düşük</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      <div id="paginationBar" class="flex items-center justify-center gap-2 mt-12 flex-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-edge/80 bg-carbon py-8 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <span class="num">© <span id="yearSpan">2026</span> RasCustom</span>
+      <div class="flex items-center gap-4">
+        <a href="https://instagram.com/rascustomm" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-white transition-colors">
+          Instagram ↗
+        </a>
+        <button type="button" onclick="showStorefrontView(event)" class="text-zinc-400 hover:text-white transition-colors">
+          Vitrine git ↗
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4" onclick="if(event.target===this)closeProductModal()">
+    <div class="modal-enter bg-carbon border border-edge rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-edge/80">
+        <h3 id="modalTitle" class="font-display text-lg font-semibold text-white">Ürün Detayı</h3>
+        <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors">&times;</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-7 p-6 sm:p-7">
+        <div class="space-y-3">
+          <div id="modalMediaContainer" class="relative aspect-square rounded-2xl bg-panel border border-edge overflow-hidden flex items-center justify-center"></div>
+          <div id="modalGalleryControls" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div id="modalThumbs" class="flex items-center gap-2 overflow-x-auto py-0.5"></div>
+              <div class="flex items-center gap-1.5 shrink-0 ml-2">
+                <button id="prevPhotoBtn" type="button" onclick="stepGallery(-1)" class="w-7 h-7 rounded-full bg-panel border border-edge text-zinc-300 hover:text-white text-xs">‹</button>
+                <button id="nextPhotoBtn" type="button" onclick="stepGallery(1)" class="w-7 h-7 rounded-full bg-panel border border-edge text-zinc-300 hover:text-white text-xs">›</button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input
+                id="extraPhotoInput"
+                type="text"
+                placeholder="Ek fotoğraf URL ekle…"
+                class="flex-1 px-3 py-1.5 rounded-xl bg-panel border border-edge text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/70"
+              />
+              <button type="button" onclick="addGalleryPhotoUrl()" class="px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-orange-500 text-xs font-medium text-white hover:text-zinc-950 transition-colors">
+                Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <span id="modalCategory" class="inline-block text-[11px] uppercase tracking-[0.16em] text-orange-400"></span>
+            <p id="modalDescription" class="text-sm text-zinc-300 leading-relaxed"></p>
+            <div class="pt-3 flex items-center justify-between border-t border-edge/80 text-sm">
+              <span class="text-zinc-500">Stok</span>
+              <span id="modalStock" class="num font-medium"></span>
+            </div>
+            <div class="flex items-center justify-between border-t border-edge/80 pt-3">
+              <span class="text-sm text-zinc-500">Fiyat</span>
+              <span id="modalPrice" class="num font-display text-2xl font-bold text-white"></span>
+            </div>
+          </div>
+          <button id="modalAddToCartBtn" type="button" class="w-full py-3.5 rounded-full font-semibold text-sm bg-orange-500 hover:bg-orange-400 text-zinc-950 transition-all duration-200 active:scale-[0.98] disabled:opacity-40">
+            Sepete ekle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="drawer-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="drawer-panel fixed inset-y-0 right-0 max-w-md w-full bg-carbon border-l border-edge flex flex-col shadow-2xl z-10">
+      <div class="px-6 py-5 border-b border-edge/80 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-white">Sepet</h3>
+          <p class="text-xs text-zinc-500">Stok sınırına göre otomatik kontrol edilir</p>
+        </div>
+        <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors">&times;</button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+      <div class="p-6 border-t border-edge/80 bg-obsidian/60 space-y-3">
+        <input
